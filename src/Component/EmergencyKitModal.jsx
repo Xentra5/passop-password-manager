@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   generate24WordRecoveryKey,
   validateRecoveryKey,
@@ -38,6 +38,22 @@ export default function EmergencyKitModal({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  // Close cleanly on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const handleMouseMove = useCallback((e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  }, []);
 
   async function handleGenerateNewKey() {
     setIsGenerating(true);
@@ -201,7 +217,7 @@ export default function EmergencyKitModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-md animate-fadeIn overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 overflow-y-auto animate-audit-backdrop"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -225,8 +241,8 @@ export default function EmergencyKitModal({
             </div>
           </div>
 
-          <div className="bg-amber-50 border border-amber-300 p-3 rounded mb-6 text-xs text-amber-900">
-            <strong>⚠️ CRITICAL SECURITY INSTRUCTION:</strong> Keep this sheet in a fireproof safe, bank deposit box, or trusted physical location. Anyone with access to this sheet and your email address can recover your encrypted vault.
+          <div className="bg-zinc-100 border border-zinc-400 p-3 rounded mb-6 text-xs text-zinc-900">
+            <strong>CRITICAL SECURITY INSTRUCTION:</strong> Keep this sheet in a fireproof safe, bank deposit box, or trusted physical location. Anyone with access to this sheet and your email address can recover your encrypted vault.
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6 text-xs border border-slate-300 p-4 rounded bg-slate-50 font-mono">
@@ -267,7 +283,7 @@ export default function EmergencyKitModal({
             <div className="text-xs text-slate-600 space-y-1">
               <p className="font-bold text-slate-900">How to Recover Your Vault:</p>
               <p>1. Open the PassVault sign-in screen on any device.</p>
-              <p>2. Select "Forgot Master Password? Recover with Emergency Kit".</p>
+              <p>2. Select &ldquo;Forgot Master Password? Recover with Emergency Kit&rdquo;.</p>
               <p>3. Enter your account email and the 24 words in the exact sequence above.</p>
               <p>4. Set a new master password. Your vault will be decrypted and safely re-secured.</p>
             </div>
@@ -281,264 +297,323 @@ export default function EmergencyKitModal({
 
       {/* ─── Screen Modal Dialog (Hidden on print) ─── */}
       <div
-        className="relative w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0d1117] p-5 sm:p-7 text-white shadow-2xl my-auto print:hidden"
+        onMouseMove={handleMouseMove}
         onClick={(e) => e.stopPropagation()}
+        className="emergency-kit-dialog relative w-full max-w-2xl rounded-2xl border border-white/[0.09] text-zinc-100 shadow-[0_28px_80px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.1)] my-auto overflow-hidden animate-audit-modal print:hidden"
+        style={{
+          background:
+            'radial-gradient(620px circle at var(--spot-x, 50%) var(--spot-y, 18%), rgba(255, 255, 255, 0.032), transparent 72%), #09090b',
+        }}
       >
-        {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-inner">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        {/* Top Specular Edge Hairline */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+
+        {/* 1. Modal Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/90 text-zinc-100 shadow-inner">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
               </svg>
             </div>
             <div>
-              <h2 id="emergency-kit-title" className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
-                Emergency Vault Recovery Kit
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2
+                  id="emergency-kit-title"
+                  className="text-xl sm:text-[22px] font-normal tracking-[-0.02em] text-zinc-50 leading-none"
+                  style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+                >
+                  Emergency Vault Recovery Kit
+                </h2>
+                <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-300">
                   Zero-Knowledge
                 </span>
-              </h2>
-              <p className="text-xs text-[#8b949e]">
-                Never get locked out if you forget your master password
+              </div>
+              <p className="mt-1 text-xs text-zinc-400">
+                Offline cryptographic recovery sheet if your master password is lost
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1.5 text-xs text-zinc-400 transition-all duration-150 hover:border-zinc-600 hover:bg-white/[0.07] hover:text-white active:scale-95"
+            title="Close (Esc)"
             aria-label="Close modal"
           >
-            <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+            <kbd className="border-0 bg-transparent p-0 font-mono text-[10px] text-zinc-500">ESC</kbd>
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex gap-2 border-b border-white/5 pt-3 pb-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab('kit')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              activeTab === 'kit'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
-            }`}
-          >
-            📄 Recovery Kit & Sheet
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('verify')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              activeTab === 'verify'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
-            }`}
-          >
-            🔍 Test & Verify Words
-          </button>
+        {/* 2. Segmented Navigation Bar */}
+        <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.015] px-5 py-2.5 sm:px-6">
+          <div className="inline-flex rounded-lg border border-zinc-800/90 bg-[#0d0d10] p-0.5" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'kit'}
+              onClick={() => setActiveTab('kit')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-150 ${activeTab === 'kit'
+                  ? 'ek-btn-primary bg-zinc-100 text-zinc-950 shadow-sm'
+                  : 'ek-btn-muted text-zinc-400 hover:text-zinc-200'
+                }`}
+            >
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.9">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Recovery Sheet</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'verify'}
+              onClick={() => setActiveTab('verify')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-150 ${activeTab === 'verify'
+                  ? 'ek-btn-primary bg-zinc-100 text-zinc-950 shadow-sm'
+                  : 'ek-btn-muted text-zinc-400 hover:text-zinc-200'
+                }`}
+            >
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.9">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Verify Words</span>
+            </button>
+          </div>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+            <span className={`h-1.5 w-1.5 rounded-full ${isSavedToBackend ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+            {isSavedToBackend ? 'Rescue Blob Synced' : 'AES-256-GCM · Local Keygen'}
+          </span>
         </div>
 
-        {/* Tab 1: Recovery Kit Preview & Actions */}
-        {activeTab === 'kit' && (
-          <div className="mt-4 space-y-4">
-            {/* Security Warning Notice */}
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-200/90 leading-relaxed flex items-start gap-2.5">
-              <span className="text-base leading-none">⚠️</span>
-              <div>
-                <strong>Keep this sheet offline:</strong> Print or write down these 24 words and store them in a secure physical location (safe or deposit box). They are the <strong>only way</strong> to regain vault access if your master password is lost.
+        {/* Body Content */}
+        <div className="p-5 sm:p-6">
+          {/* Tab 1: Recovery Kit Preview & Actions */}
+          {activeTab === 'kit' && (
+            <div className="space-y-4">
+              {/* Offline Storage Notice */}
+              <div className="flex items-start gap-2.5 rounded-lg border border-zinc-800/90 border-l-2 border-l-zinc-300 bg-[#101013] px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed">
+                <svg className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                <p>
+                  <strong className="font-semibold text-zinc-100">Store offline only:</strong>{' '}
+                  Print or transcribe these 24 words into a physical safe or deposit box. PassVault never stores this phrase and cannot reset it for you.
+                </p>
               </div>
-            </div>
 
-            {/* Account Metadata Row */}
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/5 bg-[#161b22] p-3 text-xs font-mono">
-              <div>
-                <span className="text-zinc-400 block text-[10px] uppercase font-sans">Account Email</span>
-                <span className="text-white font-semibold truncate block">{userEmail}</span>
-              </div>
-              <div>
-                <span className="text-zinc-400 block text-[10px] uppercase font-sans">Account Salt / ID</span>
-                <span className="text-white font-semibold truncate block">{vaultSalt || 'Active'}</span>
-              </div>
-            </div>
-
-            {/* 24-Word Grid */}
-            <div className="rounded-xl border border-white/10 bg-[#090d13] p-3.5">
-              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/5">
-                <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-                  24-Word Cryptographic Emergency Key
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowWords(!showWords)}
-                    className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition"
-                  >
-                    {showWords ? 'Hide Words' : 'Show Words'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleGenerateNewKey}
-                    disabled={isGenerating}
-                    className="text-[11px] text-emerald-400 hover:text-emerald-300 transition"
-                  >
-                    Regenerate
-                  </button>
+              {/* Principal Metadata Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-800/80 rounded-lg border border-zinc-800/80 bg-[#0d0d10]">
+                <div className="px-3.5 py-2.5">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                    Account Email
+                  </span>
+                  <span className="mt-0.5 block truncate font-mono text-xs font-medium text-zinc-100">
+                    {userEmail}
+                  </span>
+                </div>
+                <div className="px-3.5 py-2.5">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                    Account Salt / ID
+                  </span>
+                  <span className="mt-0.5 block truncate font-mono text-xs font-medium text-zinc-200">
+                    {vaultSalt || 'Active'}
+                  </span>
                 </div>
               </div>
 
-              {isGenerating ? (
-                <div className="py-8 text-center text-xs text-zinc-400 animate-pulse">
-                  Generating high-entropy 256-bit recovery key...
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 font-mono text-xs">
-                  {recoveryKeyData?.words.map((word, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-white/5 bg-[#161b22] px-2 py-1.5 flex items-center justify-between text-zinc-300 select-all hover:border-emerald-500/30 transition"
+              {/* 24-Word Cryptographic Grid */}
+              <div className="rounded-xl border border-zinc-800/90 bg-[#060608] p-3.5">
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-800/70 pb-2.5">
+                  <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                    24-Word Emergency Sequence
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowWords(!showWords)}
+                      className="ek-btn-compact ek-btn-secondary inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-[#101013] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-600 hover:text-white"
                     >
-                      <span className="text-zinc-500 text-[10px] select-none mr-1">
-                        {String(idx + 1).padStart(2, '0')}.
-                      </span>
-                      <span className="font-semibold text-white">
-                        {showWords ? word : '••••••'}
-                      </span>
-                    </div>
-                  ))}
+                      {showWords ? 'Hide Words' : 'Show Words'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleGenerateNewKey}
+                      disabled={isGenerating}
+                      className="ek-btn-compact ek-btn-secondary inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-[#101013] px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-500 hover:bg-zinc-800/70 hover:text-white disabled:opacity-50"
+                    >
+                      <svg className={`h-3 w-3 ${isGenerating ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      <span>Regenerate</span>
+                    </button>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* Print & Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 active:scale-95 transition flex items-center gap-1.5 shadow-md"
-                >
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
-                  <span>Print / Save PDF</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyWords}
-                  className="rounded-lg border border-white/10 bg-[#161b22] px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-[#1c2430] hover:text-white transition flex items-center gap-1.5"
-                >
-                  {copiedWords ? '✓ Copied!' : 'Copy 24 Words'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadTxt}
-                  className="rounded-lg border border-white/10 bg-[#161b22] px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-[#1c2430] hover:text-white transition flex items-center gap-1.5"
-                >
-                  Download .txt
-                </button>
+                {isGenerating ? (
+                  <div className="py-10 text-center font-mono text-xs text-zinc-400 animate-pulse">
+                    Generating 256-bit BIP-39 recovery entropy…
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 font-mono text-xs">
+                    {recoveryKeyData?.words.map((word, idx) => (
+                      <div
+                        key={idx}
+                        style={{ '--ek-delay': `${Math.min(idx * 12, 240)}ms` }}
+                        className="emergency-kit-word-tile group flex items-center justify-between rounded-md border border-zinc-800/80 bg-[#101013] px-2.5 py-1.5 select-all transition-all duration-150 hover:border-zinc-600 hover:bg-[#16161a]"
+                      >
+                        <span className="mr-1.5 select-none text-[10px] tabular-nums text-zinc-500 group-hover:text-zinc-400">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="font-medium tracking-tight text-zinc-100">
+                          {showWords ? word : '••••••'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {isSavedToBackend && (
-                <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                  ✓ Active on Vault
-                </span>
-              )}
-            </div>
+              {/* Action Toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    className="ek-btn-primary inline-flex items-center gap-1.5 rounded-lg border border-[#f4f4f5] bg-[#f4f4f5] px-3.5 py-2 text-xs font-semibold text-[#09090b] shadow-sm transition-all duration-150 hover:bg-white hover:-translate-y-px active:translate-y-0 active:scale-[0.98]"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>Print / Save PDF</span>
+                  </button>
 
-            {/* Server Registration / Activation Section */}
-            {!isSavedToBackend && (
-              <form
-                onSubmit={handleSaveToVault}
-                className="rounded-xl border border-white/10 bg-[#161b22] p-4 text-xs space-y-3 mt-3"
-              >
-                <div>
-                  <h3 className="font-semibold text-white">Activate Rescue Key for This Vault</h3>
-                  <p className="text-[#8b949e] text-[11px] mt-0.5">
-                    Enter your master password once so PassVault can encrypt and store your emergency rescue payload in zero-knowledge mode.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={handleCopyWords}
+                    className="ek-btn-secondary inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-[#121215] px-3 py-2 text-xs font-medium text-zinc-200 transition-all duration-150 hover:border-zinc-600 hover:bg-[#1a1a1f] hover:text-white active:scale-[0.98]"
+                  >
+                    {copiedWords ? (
+                      <>
+                        <svg className="h-3.5 w-3.5 text-zinc-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <span>Copy 24 Words</span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadTxt}
+                    className="ek-btn-secondary inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-[#121215] px-3 py-2 text-xs font-medium text-zinc-200 transition-all duration-150 hover:border-zinc-600 hover:bg-[#1a1a1f] hover:text-white active:scale-[0.98]"
+                  >
+                    <span>Download .txt</span>
+                  </button>
                 </div>
 
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    placeholder="Enter current Master Password"
-                    value={masterPasswordInput}
-                    onChange={(e) => setMasterPasswordInput(e.target.value)}
-                    className="flex-1 rounded-lg border border-white/10 bg-[#0d1117] px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
-                    required
-                  />
+                {isSavedToBackend && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111114] px-2.5 py-1 text-xs font-medium text-zinc-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Active on Vault
+                  </span>
+                )}
+              </div>
+
+              {/* Activation Card */}
+              {!isSavedToBackend && (
+                <form
+                  onSubmit={handleSaveToVault}
+                  className="rounded-xl border border-zinc-800/90 bg-[#0f0f12] p-4 text-xs space-y-3"
+                >
+                  <div>
+                    <h3 className="font-semibold text-zinc-100">Activate Rescue Key for This Vault</h3>
+                    <p className="mt-0.5 text-[11px] text-zinc-400 leading-relaxed">
+                      Confirm your master password once so PassVault can wrap and store your emergency rescue blob in zero-knowledge mode.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="password"
+                      placeholder="Enter current Master Password"
+                      value={masterPasswordInput}
+                      onChange={(e) => setMasterPasswordInput(e.target.value)}
+                      className="ek-mono-input flex-1 rounded-lg border border-zinc-800 bg-[#08080a] px-3 py-2 font-mono text-xs text-zinc-100 placeholder-zinc-500 transition-colors focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="ek-btn-primary shrink-0 rounded-lg border border-zinc-200 bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition-all duration-150 hover:bg-white active:scale-[0.98] disabled:opacity-50"
+                    >
+                      {isSaving ? 'Activating…' : 'Activate Key'}
+                    </button>
+                  </div>
+
+                  {saveError && (
+                    <p className="text-rose-400 text-xs font-medium" role="alert">{saveError}</p>
+                  )}
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* Tab 2: Test & Verify Words */}
+          {activeTab === 'verify' && (
+            <div className="space-y-4">
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Verify that the 24 words you printed or transcribed match a valid BIP-39 SHA-256 checksum before storing your physical sheet.
+              </p>
+
+              <form onSubmit={handleVerify} className="space-y-3">
+                <textarea
+                  rows={4}
+                  value={verifyInput}
+                  onChange={(e) => setVerifyInput(e.target.value)}
+                  placeholder="Paste or type your 24 words separated by spaces..."
+                  className="w-full rounded-xl border border-zinc-800 bg-[#060608] p-3.5 font-mono text-xs text-zinc-100 placeholder-zinc-500 transition-colors focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="submit"
-                    disabled={isSaving}
-                    className="rounded-lg bg-emerald-600/80 px-4 py-2 font-bold text-white hover:bg-emerald-500 active:scale-95 disabled:opacity-50 transition"
+                    className="ek-btn-primary rounded-lg border border-[#f4f4f5] bg-[#f4f4f5] px-4 py-2 text-xs font-semibold text-[#09090b] transition-all duration-150 hover:bg-white active:scale-[0.98]"
                   >
-                    {isSaving ? 'Activating...' : 'Activate Key'}
+                    Verify Checksum
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVerifyInput(recoveryKeyData?.keyString || '');
+                      setVerifyResult(null);
+                    }}
+                    className="ek-btn-secondary rounded-md border border-zinc-800 bg-[#101013] px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white"
+                  >
+                    Paste Active Generated Key
                   </button>
                 </div>
-
-                {saveError && (
-                  <p className="text-rose-400 text-xs font-medium">{saveError}</p>
-                )}
               </form>
-            )}
-          </div>
-        )}
 
-        {/* Tab 2: Test & Verify Words */}
-        {activeTab === 'verify' && (
-          <div className="mt-4 space-y-4">
-            <p className="text-xs text-[#8b949e]">
-              Verify that the 24 words you printed or wrote down are mathematically sound and possess a valid BIP-39 SHA-256 checksum before archiving your physical sheet.
-            </p>
-
-            <form onSubmit={handleVerify} className="space-y-3">
-              <textarea
-                rows={4}
-                value={verifyInput}
-                onChange={(e) => setVerifyInput(e.target.value)}
-                placeholder="Paste or type your 24 words separated by spaces..."
-                className="w-full rounded-xl border border-white/10 bg-[#090d13] p-3 text-xs font-mono text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
-              />
-
-              <div className="flex justify-between items-center">
-                <button
-                  type="submit"
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition"
+              {verifyResult && (
+                <div
+                  className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-medium ${verifyResult.valid
+                      ? 'border-emerald-500/25 bg-emerald-950/25 text-emerald-300'
+                      : 'border-rose-500/30 bg-rose-950/30 text-rose-300'
+                    }`}
                 >
-                  Verify Checksum
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVerifyInput(recoveryKeyData?.keyString || '');
-                    setVerifyResult(null);
-                  }}
-                  className="text-xs text-zinc-400 hover:text-white"
-                >
-                  Paste Active Generated Key
-                </button>
-              </div>
-            </form>
-
-            {verifyResult && (
-              <div
-                className={`rounded-xl border p-3 text-xs ${
-                  verifyResult.valid
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                }`}
-              >
-                {verifyResult.message}
-              </div>
-            )}
-          </div>
-        )}
+                  {verifyResult.message}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

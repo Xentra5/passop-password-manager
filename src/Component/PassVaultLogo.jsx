@@ -40,16 +40,14 @@ const PassVaultLogo = ({
 
   const content = (
     <div className={`group inline-flex items-center gap-3 select-none ${className}`}>
-      {/* ── 1. Geometric Vault Padlock Icon ── */}
+      {/* ── 1. Geometric Vault Chevron & Diamond Core Emblem ── */}
       <div
-        className={`flex ${currentSize.box} shrink-0 items-center justify-center border border-white/25 bg-black text-white transition-colors group-hover:border-white/50 shadow-sm`}
+        className={`flex ${currentSize.box} shrink-0 items-center justify-center border border-white/25 bg-[#09090b] text-white transition-colors group-hover:border-white/50 shadow-sm`}
         aria-hidden="true"
       >
-        <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none">
-          <path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          <rect x="3.5" y="10" width="17" height="12" rx="3" fill="currentColor" />
-          <circle cx="12" cy="15" r="1.3" fill="#000000" />
-          <path d="M11.3 15.5 L12.7 15.5 L12.9 18.5 L11.1 18.5 Z" fill="#000000" />
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 7.5 L12 20 L19.5 7.5 H16.2 L12 14.5 L7.8 7.5 Z" fill="#ffffff" />
+          <path d="M12 4.5 L15 8 L12 12.2 L9 8 Z" fill="#d4d4d8" />
         </svg>
       </div>
 
@@ -83,7 +81,7 @@ const PassVaultLogo = ({
         <span
           className={`ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 ${currentSize.pill} font-medium text-neutral-300 transition-all`}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-white" />
           {statusText}
         </span>
       )}
@@ -95,7 +93,7 @@ const PassVaultLogo = ({
       <button
         type="button"
         onClick={onClick}
-        className="text-left outline-none transition focus-visible:ring-2 focus-visible:ring-[#0891b2] rounded-xl"
+        className="text-left outline-none transition focus-visible:ring-2 focus-visible:ring-white rounded-xl"
       >
         {content}
       </button>

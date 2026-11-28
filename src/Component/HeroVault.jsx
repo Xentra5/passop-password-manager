@@ -143,9 +143,9 @@ export default function HeroVault({ className = "", loop = true, cardLast4 = "20
       <div className={styles.topbar}><span><i /> ENCRYPTION HAPPENS ON THIS DEVICE</span><span>PASSVAULT</span></div>
       <svg className={styles.visual} viewBox="0 0 1000 560" role="presentation">
         <defs>
-          <linearGradient id="hero-scan-gradient"><stop offset="0" stopColor="#8d91ff" stopOpacity="0" /><stop offset=".5" stopColor="#b9baff" stopOpacity=".6" /><stop offset="1" stopColor="#8d91ff" stopOpacity="0" /></linearGradient>
-          <linearGradient id="hero-card-surface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#252a37" /><stop offset=".55" stopColor="#171b25" /><stop offset="1" stopColor="#10141d" /></linearGradient>
-          <linearGradient id="hero-card-border" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6ead0" stopOpacity=".7" /><stop offset=".5" stopColor="#b6b5cf" stopOpacity=".28" /><stop offset="1" stopColor="#9e99ff" stopOpacity=".55" /></linearGradient>
+          <linearGradient id="hero-scan-gradient"><stop offset="0" stopColor="#ffffff" stopOpacity="0" /><stop offset=".5" stopColor="#ffffff" stopOpacity=".45" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
+          <linearGradient id="hero-card-surface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1e1e22" /><stop offset=".55" stopColor="#131316" /><stop offset="1" stopColor="#0a0a0c" /></linearGradient>
+          <linearGradient id="hero-card-border" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".6" /><stop offset=".5" stopColor="#71717a" stopOpacity=".3" /><stop offset="1" stopColor="#e4e4e7" stopOpacity=".5" /></linearGradient>
           <linearGradient id="hero-card-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".16" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
           <pattern id="hero-card-texture" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 5.5h6" stroke="#ffffff" strokeOpacity=".025" /></pattern>
           <marker id="hero-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8" /></marker>

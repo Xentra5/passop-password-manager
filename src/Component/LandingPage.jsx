@@ -58,7 +58,7 @@ const SpotlightCard = ({ children, className = "", ...props }) => {
   return (
     <div
       ref={cardRef}
-      className={`spotlight-card rounded-2xl border border-[#ddd8d0] dark:border-white/10 dark:bg-[#151b23] shadow-sm transition-all duration-300 hover:border-[#176b87]/40 dark:hover:border-cyan-500/50 hover:shadow-[0_12px_32px_rgba(23,107,135,0.08)] dark:hover:shadow-[0_12px_32px_rgba(34,211,238,0.12)] ${className}`}
+      className={`spotlight-card rounded-2xl border border-zinc-800 bg-[#111114] shadow-sm transition-all duration-300 hover:border-zinc-600 hover:shadow-[0_12px_32px_rgba(255,255,255,0.05)] ${className}`}
       {...props}
     >
       <div className="spotlight-card-content h-full w-full">{children}</div>
@@ -180,8 +180,8 @@ const LandingPage = ({ onOpenAuth }) => {
             <div className="lg:col-span-7">
               <ScrollRevealSection delayClass="stagger-1">
                 {/* Security badge pill */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#26968a]/30 bg-white/80 dark:bg-emerald-950/40 dark:border-emerald-500/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#176b87] dark:text-emerald-300 shadow-sm backdrop-blur-sm">
-                  <span className="beacon-dot h-1.5 w-1.5 rounded-full bg-[#26968a]" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-200 shadow-sm backdrop-blur-sm">
+                  <span className="beacon-dot h-1.5 w-1.5 rounded-full bg-white" />
                   Cryptographic Key Vault · AES-256-GCM
                 </div>
               </ScrollRevealSection>
@@ -225,25 +225,25 @@ const LandingPage = ({ onOpenAuth }) => {
                   {/* Secondary CTA: Scrolls down to live interactive cipher sandbox */}
                   <a
                     href="#cipher-sandbox"
-                    className="hero-cta-secondary group inline-flex items-center gap-2.5 rounded-xl border border-slate-700 bg-[#161f2e] px-6 py-4 text-sm font-semibold text-slate-200 backdrop-blur-sm transition-all hover:bg-[#1c273a] hover:border-slate-600 hover:shadow-md"
+                    className="hero-cta-secondary group inline-flex items-center gap-2.5 rounded-xl border border-zinc-700 bg-[#111114] px-6 py-4 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-all hover:bg-zinc-900 hover:border-zinc-500 hover:shadow-md"
                   >
-                    <Terminal size={18} weight="bold" className="text-cyan-400 transition-transform group-hover:-rotate-3" />
+                    <Terminal size={18} weight="bold" className="text-zinc-200 transition-transform group-hover:-rotate-3" />
                     <span>Simulate Cipher</span>
                   </a>
                 </div>
 
                 {/* 3 Core Trust Badges */}
-                <div className="mt-9 flex flex-wrap items-center gap-6 text-xs font-medium text-slate-400">
+                <div className="mt-9 flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-400">
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck size={15} className="text-[#26968a]" weight="fill" />
+                    <ShieldCheck size={15} className="text-zinc-200" weight="fill" />
                     <span>Client-Side AES-GCM</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Lightning size={15} className="text-[#176b87] dark:text-cyan-400" weight="fill" />
+                    <Lightning size={15} className="text-zinc-200" weight="fill" />
                     <span>Encrypted Before Sync</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <CheckCircle size={15} className="text-[#26968a]" weight="fill" />
+                    <CheckCircle size={15} className="text-zinc-200" weight="fill" />
                     <span>PBKDF2 Key Derivation</span>
                   </div>
                 </div>
@@ -297,24 +297,24 @@ const LandingPage = ({ onOpenAuth }) => {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-8 sm:gap-14">
             {/* MongoDB */}
-            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-[#5b564e] dark:text-slate-300 opacity-75 transition-all duration-200 hover:opacity-100 hover:text-[#13aa52] hover:-translate-y-0.5">
-              <svg className="h-6 w-6 transition-colors group-hover:text-[#13aa52]" viewBox="0 0 24 24" fill="currentColor">
+            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-zinc-400 opacity-80 transition-all duration-200 hover:opacity-100 hover:text-white hover:-translate-y-0.5">
+              <svg className="h-6 w-6 transition-colors group-hover:text-white" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.12-.28-.395-.56-.948-.56-.948s-.246.513-.526.908c-.32.707-3.309 2.54-4.574 8.12-1.424 6.273 1.347 11.233 4.708 13.998.14.116.31.282.452.395.14-.113.311-.28.451-.395 3.361-2.765 6.132-7.725 4.708-13.998l-.086.04z" />
               </svg>
               <span>MongoDB</span>
             </div>
 
             {/* Node.js Crypto */}
-            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-[#5b564e] dark:text-slate-300 opacity-75 transition-all duration-200 hover:opacity-100 hover:text-[#539e43] hover:-translate-y-0.5">
-              <svg className="h-6 w-6 transition-colors group-hover:text-[#539e43]" viewBox="0 0 24 24" fill="currentColor">
+            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-zinc-400 opacity-80 transition-all duration-200 hover:opacity-100 hover:text-white hover:-translate-y-0.5">
+              <svg className="h-6 w-6 transition-colors group-hover:text-white" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 1.25L2 7v10l10 5.75L22 17V7L12 1.25zM12 3.5l7.5 4.3v8.6L12 20.7l-7.5-4.3V7.8L12 3.5z" />
               </svg>
               <span>Node.js Crypto</span>
             </div>
 
             {/* React 19 */}
-            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-[#5b564e] dark:text-slate-300 opacity-75 transition-all duration-200 hover:opacity-100 hover:text-[#00b4d8] hover:-translate-y-0.5">
-              <svg className="h-6 w-6 transition-colors group-hover:text-[#00b4d8]" viewBox="0 0 24 24" fill="currentColor">
+            <div className="group flex cursor-default items-center gap-2 text-sm font-semibold text-zinc-400 opacity-80 transition-all duration-200 hover:opacity-100 hover:text-white hover:-translate-y-0.5">
+              <svg className="h-6 w-6 transition-colors group-hover:text-white" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="12" cy="12" r="2.2" />
                 <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z" opacity="0.3" />
                 <ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" stroke="currentColor" strokeWidth="1.2" transform="rotate(30 12 12)" />
@@ -346,11 +346,11 @@ const LandingPage = ({ onOpenAuth }) => {
       {/* SECTION 3: HERO VAULT SECURITY EXPERIENCE */}
       <div className="relative overflow-hidden py-4 md:py-8">
         <div
-          className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-cyan-500/10 blur-[100px]"
+          className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-white/[0.025] blur-[100px]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute top-1/2 right-1/4 -translate-y-1/2 translate-x-1/2 h-80 w-80 rounded-full bg-violet-500/12 blur-[100px]"
+          className="pointer-events-none absolute top-1/2 right-1/4 -translate-y-1/2 translate-x-1/2 h-80 w-80 rounded-full bg-white/[0.025] blur-[100px]"
           aria-hidden="true"
         />
         <div className="hero-vault-heading">
@@ -441,7 +441,7 @@ const LandingPage = ({ onOpenAuth }) => {
                       type="button"
                       onClick={handleScrambleTrigger}
                       disabled={isScrambling}
-                      className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#176b87] px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#145d74] disabled:opacity-60"
+                      className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-black shadow-sm hover:bg-zinc-200 disabled:opacity-60"
                     >
                       <Lightning
                         size={15}
@@ -456,27 +456,27 @@ const LandingPage = ({ onOpenAuth }) => {
                 {/* Encrypted Hex Output Terminal Box */}
                 <div className={`cipher-lab-output relative overflow-hidden rounded-2xl border p-5 text-white shadow-inner transition-all duration-300 ${
                     isScrambling
-                      ? "border-cyan-500/60 bg-[#0d1520] shadow-[0_0_20px_rgba(34,211,238,0.18)]"
-                      : "border-slate-700/80 bg-[#161d26]"
+                      ? "border-white/40 bg-[#121215]"
+                      : "border-zinc-800 bg-[#0d0d10]"
                   }`}>
                   <div className="cipher-stream-scan" />
 
-                  <div className="cipher-lab-output-head flex items-center justify-between border-b border-slate-700/80 pb-3">
-                    <div className="flex items-center gap-2.5 text-xs text-slate-300">
-                      <span className="cipher-lab-live-dot h-2 w-2 rounded-full bg-emerald-400"></span>
+                  <div className="cipher-lab-output-head flex items-center justify-between border-b border-zinc-800 pb-3">
+                    <div className="flex items-center gap-2.5 text-xs text-zinc-300">
+                      <span className="cipher-lab-live-dot h-2 w-2 rounded-full bg-zinc-400"></span>
                       <span className="font-mono font-medium">Simulated hash output</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={handleCopyCipher}
-                      className="tactile-btn flex items-center gap-1.5 rounded-lg border border-slate-600/60 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700 hover:text-white"
+                      className="tactile-btn flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-all hover:bg-zinc-800 hover:text-white"
                       aria-label="Copy cipher output"
                     >
                       {copiedCipher ? (
                         <>
-                          <Check size={14} className="text-emerald-400" weight="bold" />
-                          <span className="text-emerald-400">Copied!</span>
+                          <Check size={14} className="text-white" weight="bold" />
+                          <span className="text-white">Copied!</span>
                         </>
                       ) : (
                         <>
@@ -487,30 +487,30 @@ const LandingPage = ({ onOpenAuth }) => {
                     </button>
                   </div>
 
-                  <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono text-sm tracking-wide text-emerald-400 transition-all">
+                  <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono text-sm tracking-wide text-zinc-200 transition-all">
                   <span className={`transition-all duration-150 ${
                     isScrambling
-                      ? "text-cyan-300 font-bold cipher-scramble-active"
-                      : "text-emerald-400"
+                      ? "text-white font-bold cipher-scramble-active"
+                      : "text-zinc-200"
                   }`}>
                       {cipherHex}
                     </span>
                   </div>
 
-                  <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
+                  <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3 text-[11px] text-zinc-400">
                     <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
                       <span>Illustrative only · this output does not encrypt your payload</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6f6a63]">
+                <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
                   <span><span className="cipher-lab-footer-mark">↗</span> Demo only · no vault data is changed</span>
                   <button
                     type="button"
                     onClick={() => onOpenAuth("register")}
-                    className="font-semibold text-[#176b87] hover:underline"
+                    className="font-semibold text-zinc-200 hover:text-white hover:underline"
                   >
                     Store credentials in your secure vault →
                   </button>
@@ -528,13 +528,13 @@ const LandingPage = ({ onOpenAuth }) => {
       <section id="architecture" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
         <ScrollRevealSection>
           <div className="mb-14 max-w-2xl">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#176b87] dark:text-cyan-400">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
               Execution Pipeline
             </span>
-            <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-tight text-[#1f2933] dark:text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Cryptographic Protocol Pipeline
             </h2>
-            <p className="mt-3 text-base text-[#6f6a63] dark:text-slate-300">
+            <p className="mt-3 text-base text-zinc-400">
               How PassVault isolates your credentials between your device and MongoDB persistence.
             </p>
           </div>
@@ -548,20 +548,20 @@ const LandingPage = ({ onOpenAuth }) => {
               onMouseLeave={() => setHoveredStage(null)}
               className={`group relative h-full rounded-2xl border p-7 transition-all duration-300 ${
                 hoveredStage === 1
-                  ? "border-[#176b87] bg-white dark:bg-[#151b23] dark:border-cyan-500 shadow-lg -translate-y-1"
-                  : "border-[#ddd8d0] bg-white dark:border-white/10 dark:bg-[#151b23] shadow-sm hover:border-[#176b87]/50"
+                  ? "border-zinc-500 bg-[#141417] shadow-lg -translate-y-1"
+                  : "border-zinc-800 bg-[#111114] shadow-sm hover:border-zinc-600"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#176b87] dark:text-cyan-400">STAGE 01</span>
-                <span className="rounded-full bg-[#e6f2ef] dark:bg-cyan-950/40 dark:text-cyan-300 px-2.5 py-0.5 text-[10px] font-bold text-[#176b87]">
+                <span className="font-mono text-xs font-bold text-zinc-300">STAGE 01</span>
+                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-200">
                   CLIENT
                 </span>
               </div>
-              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-[#1f2933] dark:text-white">
+              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-white">
                 Local Key Derivation
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#5b564e] dark:text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                 Your master password passes through client-side PBKDF2 stretching with salted HMAC-SHA-256 iterations to generate unique symmetric keys.
               </p>
             </div>
@@ -584,20 +584,20 @@ const LandingPage = ({ onOpenAuth }) => {
               onMouseLeave={() => setHoveredStage(null)}
               className={`group relative h-full rounded-2xl border p-7 transition-all duration-300 ${
                 hoveredStage === 2
-                  ? "border-[#176b87] bg-white dark:bg-[#151b23] dark:border-cyan-500 shadow-lg -translate-y-1"
-                  : "border-[#ddd8d0] bg-white dark:border-white/10 dark:bg-[#151b23] shadow-sm hover:border-[#176b87]/50"
+                  ? "border-zinc-500 bg-[#141417] shadow-lg -translate-y-1"
+                  : "border-zinc-800 bg-[#111114] shadow-sm hover:border-zinc-600"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#176b87] dark:text-cyan-400">STAGE 02</span>
-                <span className="rounded-full bg-[#e6f2ef] dark:bg-cyan-950/40 dark:text-cyan-300 px-2.5 py-0.5 text-[10px] font-bold text-[#176b87]">
+                <span className="font-mono text-xs font-bold text-zinc-300">STAGE 02</span>
+                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-200">
                   ENVELOPE
                 </span>
               </div>
-              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-[#1f2933] dark:text-white">
+              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-white">
                 Envelope Encryption
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#5b564e] dark:text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                 Each site credential is sealed inside an individual authenticated envelope with a freshly computed initialization vector.
               </p>
             </div>
@@ -620,20 +620,20 @@ const LandingPage = ({ onOpenAuth }) => {
               onMouseLeave={() => setHoveredStage(null)}
               className={`group relative h-full rounded-2xl border p-7 transition-all duration-300 ${
                 hoveredStage === 3
-                  ? "border-[#176b87] bg-white dark:bg-[#151b23] dark:border-cyan-500 shadow-lg -translate-y-1"
-                  : "border-[#ddd8d0] bg-white dark:border-white/10 dark:bg-[#151b23] shadow-sm hover:border-[#176b87]/50"
+                  ? "border-zinc-500 bg-[#141417] shadow-lg -translate-y-1"
+                  : "border-zinc-800 bg-[#111114] shadow-sm hover:border-zinc-600"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#176b87] dark:text-cyan-400">STAGE 03</span>
-                <span className="rounded-full bg-[#e6f2ef] dark:bg-cyan-950/40 dark:text-cyan-300 px-2.5 py-0.5 text-[10px] font-bold text-[#176b87]">
+                <span className="font-mono text-xs font-bold text-zinc-300">STAGE 03</span>
+                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-200">
                   STORAGE
                 </span>
               </div>
-              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-[#1f2933] dark:text-white">
+              <h3 className="mt-4 font-['Space_Grotesk'] text-xl font-bold text-white">
                 Blind Document Storage
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#5b564e] dark:text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                 MongoDB receives and indexes only the encrypted payload and metadata. Decryption is mathematically impossible on the server.
               </p>
             </div>
@@ -644,14 +644,14 @@ const LandingPage = ({ onOpenAuth }) => {
       {/* =====================================================================
           SECTION 6: PRODUCT CAPABILITIES
           ===================================================================== */}
-      <section className="border-t border-[#ddd8d0] bg-[#eae6df]/35 dark:border-white/10 dark:bg-[#0a0e16]/40 py-20">
+      <section className="border-t border-zinc-800 bg-[#080809] py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <ScrollRevealSection>
             <div className="text-center">
-              <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#176b87] dark:text-cyan-400">
+              <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                 Included with PassVault
               </span>
-              <h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-[#1f2933] dark:text-white sm:text-3xl">
+              <h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-white sm:text-3xl">
                 More than a place to store passwords
               </h2>
             </div>
@@ -665,9 +665,9 @@ const LandingPage = ({ onOpenAuth }) => {
             ].map(([number, title, description], index) => (
               <ScrollRevealSection key={number} delayClass={index ? "stagger-2" : "stagger-1"}>
                 <SpotlightCard className="h-full p-7">
-                  <span className="font-mono text-xs font-semibold text-cyan-300">{number} / PASSVAULT</span>
+                  <span className="font-mono text-xs font-semibold text-zinc-400">{number} / PASSVAULT</span>
                   <h3 className="mt-5 text-lg font-semibold text-white">{title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{description}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{description}</p>
                 </SpotlightCard>
               </ScrollRevealSection>
             ))}
@@ -680,22 +680,22 @@ const LandingPage = ({ onOpenAuth }) => {
           ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 text-center">
         <ScrollRevealSection>
-          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#ddd8d0] bg-white dark:border-white/10 dark:bg-[#151b23] p-8 sm:p-14 shadow-xl">
+          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-zinc-800 bg-[#111114] p-8 sm:p-14 shadow-xl">
             {/* Ambient subtle glow ring */}
             <div
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-96 rounded-full bg-[#176b87]/10 dark:bg-cyan-500/10 blur-3xl"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-96 rounded-full bg-white/[0.04] blur-3xl"
               aria-hidden="true"
             />
 
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#b8d9d4] bg-[#e6f2ef] dark:border-cyan-800/40 dark:bg-cyan-950/40 dark:text-cyan-300 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#176b87]">
-              <span className="beacon-dot h-1.5 w-1.5 rounded-full bg-[#26968a]"></span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-200">
+              <span className="beacon-dot h-1.5 w-1.5 rounded-full bg-white"></span>
               PRIVATE BY DESIGN
             </span>
 
-            <h2 className="mt-5 font-['Space_Grotesk'] text-3xl font-bold tracking-tight text-[#1f2933] dark:text-white sm:text-4xl">
+            <h2 className="mt-5 font-['Space_Grotesk'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Take custody of your passwords today.
             </h2>
-            <p className="mt-4 max-w-xl mx-auto text-base text-[#6f6a63] dark:text-slate-300">
+            <p className="mt-4 max-w-xl mx-auto text-base text-zinc-400">
               Encrypt credentials in your browser, organize accounts, and keep an encrypted backup under your control.
             </p>
 
@@ -704,7 +704,7 @@ const LandingPage = ({ onOpenAuth }) => {
               <button
                 type="button"
                 onClick={() => onOpenAuth("register")}
-                className="tactile-btn cta-primary-glow rounded-xl bg-gradient-to-r from-[#176b87] via-[#1a8fa0] to-[#26968a] px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:scale-[1.04] hover:shadow-[0_0_28px_rgba(14,165,233,0.45)] active:scale-[0.98]"
+                className="tactile-btn cta-primary-glow rounded-xl bg-white px-8 py-3.5 text-sm font-bold text-black shadow-md transition-all hover:bg-zinc-200 hover:scale-[1.03] active:scale-[0.98]"
               >
                 Open Vault Now
               </button>
@@ -712,7 +712,7 @@ const LandingPage = ({ onOpenAuth }) => {
               <button
                 type="button"
                 onClick={() => onOpenAuth("login")}
-                className="tactile-btn rounded-xl border border-[#d5d0c8] bg-[#faf9f7] dark:border-slate-700 dark:bg-[#1c2430] dark:text-white dark:hover:bg-[#253040] px-7 py-3.5 text-sm font-semibold text-[#1f2933] shadow-xs transition-all hover:bg-[#f0ede6] hover:scale-[1.02] active:scale-[0.98]"
+                className="tactile-btn rounded-xl border border-zinc-700 bg-[#111114] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-zinc-900 hover:border-zinc-500 hover:scale-[1.02] active:scale-[0.98]"
               >
                 Sign in to Existing Vault
               </button>

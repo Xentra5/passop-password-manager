@@ -2881,22 +2881,22 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   .landing-page-view .cipher-lab-trigger { width:100%; }
 }
 
-/* Keep status and action states in the same indigo-neutral system. */
+/* Keep status and action states in a clean monochrome system. */
 .landing-page-view .landing-page [class*="text-emerald-"],
 .landing-page-view .landing-page [class*="text-teal-"],
-.landing-page-view .landing-page [class*="text-cyan-"] { color: #a294ff !important; }
+.landing-page-view .landing-page [class*="text-cyan-"] { color: #e4e4e7 !important; }
 .landing-page-view .landing-page [class*="bg-emerald-"],
 .landing-page-view .landing-page [class*="bg-teal-"],
-.landing-page-view .landing-page [class*="bg-cyan-"] { background-color: #26243a !important; }
+.landing-page-view .landing-page [class*="bg-cyan-"] { background-color: #18181b !important; }
 .landing-page-view .landing-page [class*="border-emerald-"],
 .landing-page-view .landing-page [class*="border-teal-"],
-.landing-page-view .landing-page [class*="border-cyan-"] { border-color: #4a4568 !important; }
+.landing-page-view .landing-page [class*="border-cyan-"] { border-color: #2e2e34 !important; }
 .landing-page-view .landing-page [class*="ring-emerald-"],
 .landing-page-view .landing-page [class*="ring-teal-"],
-.landing-page-view .landing-page [class*="ring-cyan-"] { --tw-ring-color: #4a4568 !important; }
+.landing-page-view .landing-page [class*="ring-cyan-"] { --tw-ring-color: #52525b !important; }
 .landing-page-view .landing-page [class*="hover:bg-emerald-"]:hover,
 .landing-page-view .landing-page [class*="hover:bg-teal-"]:hover,
-.landing-page-view .landing-page [class*="hover:bg-cyan-"]:hover { background-color: #343052 !important; }
+.landing-page-view .landing-page [class*="hover:bg-cyan-"]:hover { background-color: #27272a !important; }
 
 /* Cipher preview: quiet, editorial hierarchy with compact controls. */
 .landing-page-view .cipher-lab-section {
@@ -3019,21 +3019,21 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #176b87;
+  color: #71717a;
   padding: 0 0.5rem;
 }
 
 .dark .pipeline-arrow-connector {
-  color: #38bdf8;
+  color: #a1a1aa;
 }
 
 .pipeline-arrow-svg {
-  filter: drop-shadow(0 0 6px rgba(23, 107, 135, 0.35));
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.14));
   transition: transform 0.2s ease;
 }
 
 .dark .pipeline-arrow-svg {
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
 }
 
 .pipeline-dash {
@@ -3045,8 +3045,8 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   border-top: 1px solid #1d1d22 !important;
   border-bottom: 1px solid #1d1d22 !important;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(133, 111, 255, .075), transparent 42%),
-    #09090a !important;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .04), transparent 42%),
+    #080809 !important;
 }
 .landing-page-view .cipher-lab-heading { max-width: 48rem; margin-inline: auto; }
 .landing-page-view .cipher-lab-kicker {
@@ -3054,18 +3054,18 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   align-items: center;
   gap: .55rem;
   padding: .38rem .7rem;
-  border: 1px solid #2b2935;
+  border: 1px solid #27272a;
   border-radius: 999px;
-  background: #111014;
-  color: #c4bddf !important;
+  background: #111113;
+  color: #d4d4d8 !important;
   font-size: .7rem !important;
   letter-spacing: .025em !important;
 }
 .landing-page-view .cipher-lab-kicker-dot {
   width: .38rem;
   height: .38rem;
-  background: #aa98ff !important;
-  box-shadow: 0 0 10px rgba(170,152,255,.55) !important;
+  background: #e4e4e7 !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .35) !important;
 }
 .landing-page-view .cipher-lab-heading h2 {
   margin-top: 1rem !important;
@@ -3074,7 +3074,7 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   letter-spacing: -.055em !important;
 }
 .landing-page-view .cipher-lab-heading h2 em {
-  color: #b7a8ff !important;
+  color: #ffffff !important;
   font-style: normal;
 }
 .landing-page-view .cipher-lab-heading p {
@@ -3087,14 +3087,14 @@ html.dark ::-webkit-scrollbar-thumb:hover,
 .landing-page-view .cipher-lab-panel {
   position: relative;
   padding: clamp(1rem, 2.5vw, 1.4rem) !important;
-  border: 1px solid #2a2931 !important;
+  border: 1px solid #27272a !important;
   border-radius: 1rem !important;
-  background: linear-gradient(145deg, #141417 0%, #101012 72%) !important;
-  box-shadow: 0 24px 70px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035) !important;
+  background: linear-gradient(145deg, #121215 0%, #0d0d10 72%) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.04) !important;
 }
 .landing-page-view .cipher-lab-panel-intro {
   padding: .1rem .1rem .9rem !important;
-  border-bottom: 1px solid #29282f !important;
+  border-bottom: 1px solid #242429 !important;
 }
 .landing-page-view .cipher-lab-index {
   color: #eeeef2 !important;
@@ -3105,26 +3105,26 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   display: inline-flex;
   align-items: center;
   gap: .4rem;
-  color: #a7a5af !important;
+  color: #a1a1aa !important;
   font-size: .7rem;
 }
 .landing-page-view .cipher-lab-mode::before {
   width: .35rem;
   height: .35rem;
   border-radius: 50%;
-  background: #9b8be8;
+  background: #a1a1aa;
   content: "";
 }
 .landing-page-view .cipher-lab-workspace { gap: .9rem; padding-top: 1rem; }
 .landing-page-view .cipher-lab-label-row { margin-bottom: .45rem; }
 .landing-page-view .cipher-lab-label-row label {
-  color: #c4c1cc !important;
+  color: #d4d4d8 !important;
   font-size: .72rem !important;
   font-weight: 600 !important;
   letter-spacing: .015em !important;
 }
 .landing-page-view .cipher-lab-counter {
-  color: #85828d !important;
+  color: #85858e !important;
   font-size: .68rem;
   font-variant-numeric: tabular-nums;
 }
@@ -3132,57 +3132,58 @@ html.dark ::-webkit-scrollbar-thumb:hover,
 .landing-page-view .cipher-lab-input-field {
   min-height: 3rem;
   padding-inline: .9rem !important;
-  border-color: #34333a !important;
+  border-color: #2e2e34 !important;
   border-radius: .7rem !important;
-  background: #0d0d0f !important;
+  background: #09090b !important;
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
   font-size: .8rem !important;
   letter-spacing: -.015em;
 }
 .landing-page-view .cipher-lab-input-field:focus {
-  border-color: #8270d5 !important;
-  box-shadow: 0 0 0 3px rgba(130,112,213,.15) !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .14) !important;
 }
 .landing-page-view .cipher-lab-trigger {
   min-height: 3rem;
   padding-inline: 1.05rem !important;
-  border: 1px solid #f0eff3 !important;
+  border: 1px solid #f4f4f5 !important;
   border-radius: .7rem !important;
-  background: #eeedf1 !important;
-  color: #17161b !important;
+  background: #f4f4f5 !important;
+  color: #09090b !important;
   font-size: .74rem !important;
   font-weight: 650 !important;
 }
 .landing-page-view .cipher-lab-trigger:hover {
-  background: #fff !important;
+  background: #ffffff !important;
+  border-color: #ffffff !important;
   transform: translateY(-1px);
 }
 .landing-page-view .cipher-lab-output {
   padding: 1rem !important;
-  border-color: #2b2a31 !important;
+  border-color: #27272a !important;
   border-radius: .75rem !important;
-  background: #111113 !important;
+  background: #0c0c0e !important;
 }
 .landing-page-view .cipher-lab-output-head {
   padding-bottom: .75rem;
-  color: #c7c4cf !important;
+  color: #d4d4d8 !important;
 }
 .landing-page-view .cipher-lab-output-head > div:first-child {
-  color: #c7c4cf !important;
+  color: #d4d4d8 !important;
   font-family: var(--font-sans, system-ui, sans-serif) !important;
   font-size: .74rem !important;
 }
 .landing-page-view .cipher-lab-output-head button {
   min-height: 2rem;
-  border-color: #393744 !important;
+  border-color: #2e2e34 !important;
   border-radius: .55rem !important;
-  background: #1c1a25 !important;
-  color: #e0dcf2 !important;
+  background: #18181b !important;
+  color: #f4f4f5 !important;
   transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
 }
 .landing-page-view .cipher-lab-output-head button:hover {
-  border-color: #625784 !important;
-  background: #252132 !important;
+  border-color: #52525b !important;
+  background: #27272a !important;
   transform: translateY(-1px);
 }
 .landing-page-view .cipher-lab-hash {
@@ -3192,30 +3193,30 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   margin-top: .7rem !important;
   overflow-x: auto;
   border-radius: .4rem;
-  color: #b9aaff !important;
+  color: #f4f4f5 !important;
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
   font-size: .75rem !important;
   line-height: 1.6;
   scrollbar-width: thin;
 }
-.landing-page-view .cipher-lab-hash span { color: #b9aaff !important; }
+.landing-page-view .cipher-lab-hash span { color: #f4f4f5 !important; }
 .landing-page-view .cipher-lab-meta {
   margin-top: .55rem !important;
   padding-top: .65rem !important;
-  color: #85828d !important;
+  color: #85858e !important;
   font-size: .66rem !important;
 }
 .landing-page-view .cipher-lab-footer {
   margin-top: .15rem;
-  color: #8f8c97 !important;
+  color: #8f8f98 !important;
   font-size: .69rem !important;
 }
 .landing-page-view .cipher-lab-footer button {
-  color: #d0c9ef !important;
+  color: #e4e4e7 !important;
   font-size: .7rem !important;
   text-decoration: none;
 }
-.landing-page-view .cipher-lab-footer button:hover { color: #fff !important; }
+.landing-page-view .cipher-lab-footer button:hover { color: #ffffff !important; }
 @media (max-width: 560px) {
   .landing-page-view .cipher-lab-heading h2 { font-size: clamp(1.9rem, 9vw, 2.5rem) !important; }
   .landing-page-view .cipher-lab-panel { border-radius: .8rem !important; }
@@ -3232,19 +3233,19 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   }
 }
 
-/* PassVault public landing page: near-black surfaces with indigo details and teal actions. */
+/* PassVault public landing page: pure monochrome black surfaces with crisp white & zinc actions. */
 .landing-page-view {
   background: #080809 !important;
   color: #f4f4f5 !important;
 }
 .landing-page-view > .landing-return-header {
   background: rgba(8, 8, 9, .94) !important;
-  border-color: #24232b !important;
+  border-color: #242429 !important;
 }
 .landing-page-view .hero-full-bleed,
 .landing-page-view .landing-page section:not(.vault-defense-section) {
   background-color: #080809 !important;
-  border-color: #24232b !important;
+  border-color: #242429 !important;
 }
 .landing-page-view .hero-full-bleed {
   background: #080809 !important;
@@ -3257,51 +3258,70 @@ html.dark ::-webkit-scrollbar-thumb:hover,
 .landing-page-view .hero-bloom-left,
 .landing-page-view .hero-bloom-right { display: none !important; }
 .landing-page-view .hero-gradient-text {
-  background: linear-gradient(110deg, #b5a8f5, #66d3c5 85%) !important;
+  background: linear-gradient(110deg, #ffffff 0%, #a1a1aa 90%) !important;
+  -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
 }
 .landing-page-view .hero-cta-primary,
-.landing-page-view .cipher-lab-trigger {
-  border: 1px solid #25a99e !important;
-  background: linear-gradient(110deg, #147e9c, #219b8d) !important;
-  color: #f7fffe !important;
-  box-shadow: 0 8px 28px rgba(24, 153, 148, .16) !important;
+.landing-page-view .cipher-lab-trigger,
+.landing-page-view .cta-primary-glow {
+  border: 1px solid #f4f4f5 !important;
+  background: #f4f4f5 !important;
+  background-image: none !important;
+  color: #09090b !important;
+  box-shadow: 0 8px 26px rgba(255, 255, 255, .08) !important;
 }
 .landing-page-view .hero-cta-primary:hover,
-.landing-page-view .cipher-lab-trigger:hover {
-  background: linear-gradient(110deg, #188eaa, #29ad9d) !important;
+.landing-page-view .cipher-lab-trigger:hover,
+.landing-page-view .cta-primary-glow:hover {
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, .14) !important;
 }
 .landing-page-view .hero-cta-secondary {
-  border-color: #353342 !important;
+  border-color: #2e2e34 !important;
   background: #111114 !important;
-  color: #e4e2ec !important;
+  color: #f4f4f5 !important;
 }
-.landing-page-view .hero-cta-secondary:hover { border-color: #6a5e91 !important; background: #17151d !important; }
+.landing-page-view .hero-cta-secondary:hover { border-color: #52525b !important; background: #18181b !important; }
 .landing-page-view .spotlight-card,
 .landing-page-view .hero-globe-wrapper,
 .landing-page-view .cipher-lab-panel,
 .landing-page-view section > div > .relative.rounded-3xl {
-  border-color: #373247 !important;
-  background-color: #121216 !important;
+  border-color: #27272a !important;
+  background-color: #111114 !important;
 }
-.landing-page-view .globe-hud { border-color: #39344b !important; background: rgba(13, 13, 17, .88) !important; }
-.landing-page-view .cipher-lab-input-field { border-color: #343240 !important; background: #0c0c0e !important; color: #f4f4f5 !important; }
-.landing-page-view .cipher-lab-output { border-color: #363246 !important; background: #101014 !important; }
+.landing-page-view .globe-hud { border-color: #27272a !important; background: rgba(12, 12, 15, .9) !important; }
+.landing-page-view .cipher-lab-input-field { border-color: #2e2e34 !important; background: #0a0a0c !important; color: #f4f4f5 !important; }
+.landing-page-view .cipher-lab-output { border-color: #27272a !important; background: #0e0e11 !important; }
 .landing-page-view .cipher-lab-hash,
-.landing-page-view .cipher-lab-hash span { color: #77d7c9 !important; }
-.landing-page-view .hero-vault-info button { background: linear-gradient(110deg, #147e9c, #219b8d) !important; }
-.landing-page-view .hero-vault-info button:hover { filter: brightness(1.12); }
+.landing-page-view .cipher-lab-hash span { color: #f4f4f5 !important; }
+.landing-page-view .hero-vault-info button {
+  border: 1px solid #f4f4f5 !important;
+  background: #f4f4f5 !important;
+  color: #09090b !important;
+}
+.landing-page-view .hero-vault-info button:hover {
+  background: #ffffff !important;
+  filter: none;
+}
+.landing-page-view .hero-vault-flow b,
+.landing-page-view .hero-vault-callout > span,
+.landing-page-view .hero-vault-heading span,
+.landing-page-view .hero-vault-info-kicker { color: #d4d4d8 !important; }
+.landing-page-view .hero-vault-callout { border-color: #27272a !important; background: #111114 !important; }
 .landing-page-view .landing-page [class*="text-[#176b87]"],
 .landing-page-view .landing-page [class*="text-[#26968a]"],
 .landing-page-view .landing-page [class*="text-cyan-400"],
-.landing-page-view .landing-page [class*="text-cyan-300"] { color: #8f83ca !important; }
+.landing-page-view .landing-page [class*="text-cyan-300"] { color: #e4e4e7 !important; }
 .landing-page-view .landing-page [class*="bg-[#e6f2ef]"],
 .landing-page-view .landing-page [class*="bg-emerald-950"],
-.landing-page-view .landing-page [class*="bg-cyan-950"] { background-color: #201d2b !important; }
+.landing-page-view .landing-page [class*="bg-cyan-950"] { background-color: #18181b !important; }
 .landing-page-view .landing-page [class*="border-[#ddd8d0]"],
-.landing-page-view .landing-page [class*="border-[#d5d0c8]"] { border-color: #302d3a !important; }
+.landing-page-view .landing-page [class*="border-[#d5d0c8]"] { border-color: #27272a !important; }
 
 /* ==========================================================================
    Linear / Apple High-Performance Motion System for Modals & Overlays
@@ -3432,12 +3452,54 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   .animate-audit-modal,
   .animate-audit-backdrop,
   .animate-radar-sweep,
-  .animate-radar-pulse {
+  .animate-radar-pulse,
+  .emergency-kit-word-tile {
     animation: none !important;
     transform: none !important;
     filter: none !important;
     transition: none !important;
   }
+}
+
+.emergency-kit-dialog button,
+.emergency-kit-dialog input {
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.emergency-kit-dialog .ek-btn-primary,
+.emergency-kit-dialog .ek-btn-primary:hover {
+  color: #09090b;
+}
+
+.emergency-kit-dialog .ek-btn-secondary {
+  color: #e4e4e7;
+}
+
+.emergency-kit-dialog .ek-btn-secondary:hover {
+  color: #ffffff;
+}
+
+.emergency-kit-dialog .ek-btn-muted {
+  color: #a1a1aa;
+}
+
+.emergency-kit-dialog .ek-btn-muted:hover {
+  color: #e4e4e7;
+}
+
+.emergency-kit-dialog .ek-btn-compact {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.emergency-kit-dialog .ek-mono-input {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.emergency-kit-word-tile {
+  animation: audit-row-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) var(--ek-delay, 0ms) both;
 }
 
 
