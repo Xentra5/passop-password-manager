@@ -3453,7 +3453,8 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   .animate-audit-backdrop,
   .animate-radar-sweep,
   .animate-radar-pulse,
-  .emergency-kit-word-tile {
+  .emergency-kit-word-tile,
+  .vault-modal-row {
     animation: none !important;
     transform: none !important;
     filter: none !important;
@@ -3461,44 +3462,53 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   }
 }
 
-.emergency-kit-dialog button,
-.emergency-kit-dialog input {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) button,
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) input {
   font-family: inherit;
   font-size: 0.75rem;
   line-height: 1rem;
 }
 
-.emergency-kit-dialog .ek-btn-primary,
-.emergency-kit-dialog .ek-btn-primary:hover {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-primary,
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-primary:hover {
   color: #09090b;
 }
 
-.emergency-kit-dialog .ek-btn-secondary {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-secondary {
   color: #e4e4e7;
 }
 
-.emergency-kit-dialog .ek-btn-secondary:hover {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-secondary:hover {
   color: #ffffff;
 }
 
-.emergency-kit-dialog .ek-btn-muted {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-muted {
   color: #a1a1aa;
 }
 
-.emergency-kit-dialog .ek-btn-muted:hover {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-muted:hover {
   color: #e4e4e7;
 }
 
-.emergency-kit-dialog .ek-btn-compact {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-danger {
+  color: #fda4af;
+}
+
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-danger:hover {
+  color: #fecdd3;
+}
+
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-btn-compact {
   font-size: 0.6875rem;
   line-height: 1rem;
 }
 
-.emergency-kit-dialog .ek-mono-input {
+:is(.emergency-kit-dialog, .obsidian-modal-dialog) .ek-mono-input {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
-.emergency-kit-word-tile {
+.emergency-kit-word-tile,
+.vault-modal-row {
   animation: audit-row-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) var(--ek-delay, 0ms) both;
 }
 
