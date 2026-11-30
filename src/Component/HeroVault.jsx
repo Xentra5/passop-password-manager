@@ -82,15 +82,59 @@ function Card({ phase, cardLast4, holderName, cardRef, onPointerMove, onPointerL
   );
 }
 
+const THREAT_VECTORS = [
+  // Each start (sx, sy) converges cleanly onto an exact point (tx, ty) on the outer left Shield perimeter
+  { sx: 68, sy: 214, tx: 254, ty: 236, cy: 218, recoilY: -10, delay: "0ms" },
+  { sx: 54, sy: 266, tx: 260, ty: 274, cy: 266, recoilY: -4,  delay: "140ms" },
+  { sx: 60, sy: 322, tx: 266, ty: 314, cy: 320, recoilY: 5,   delay: "280ms" },
+  { sx: 78, sy: 384, tx: 282, ty: 365, cy: 382, recoilY: 12,  delay: "420ms" },
+];
+
 function ThreatWave({ phase }) {
   return (
     <g aria-hidden="true">
-      {[0, 1, 2, 3].map((attacker) => (
-        <g key={attacker} className={`${styles.threat} ${styles[`threat-${phase}`]} ${styles[`attacker${attacker}`]}`}>
-          <path d="M86 274h190" className={styles.threatPath} />
-          <circle cx="86" cy="274" r="7" className={styles.attackerDot} />
-        </g>
-      ))}
+      {/* Left shield deflection arc flashing when attacks hit & get blocked */}
+      <path
+        d="M240 145 L268 327 C286 385 322 444 374 494"
+        className={`${styles.shieldDeflect} ${phase === "attack" ? styles.shieldDeflectHit : ""} ${phase === "blocked" ? styles.shieldDeflectBurst : ""}`}
+      />
+
+      {THREAT_VECTORS.map((v, idx) => {
+        const dx = v.tx - v.sx;
+        const dy = v.ty - v.sy;
+        const pathD = `M${v.sx} ${v.sy} Q${Math.round((v.sx + v.tx) * 0.52)} ${v.cy} ${v.tx} ${v.ty}`;
+        return (
+          <g
+            key={idx}
+            className={`${styles.threat} ${styles[`threat-${phase}`]}`}
+            style={{
+              "--dx": `${dx}px`,
+              "--dy": `${dy}px`,
+              "--recoil-y": `${v.recoilY}px`,
+              "--delay": v.delay,
+            }}
+          >
+            {/* Subtle converging trajectory */}
+            <path d={pathD} className={styles.threatPath} stroke="url(#hero-threat-track)" />
+
+            {/* Shield impact shockwave ripple right at contact point (tx, ty) */}
+            <g transform={`translate(${v.tx}, ${v.ty})`}>
+              <circle r="10" className={styles.impactRing} />
+              <circle r="16" className={styles.impactRingOuter} />
+            </g>
+
+            {/* Animated threat packet (aura + crimson orb + white-hot core) */}
+            <g transform={`translate(${v.sx}, ${v.sy})`}>
+              <g className={styles.attackerPacket}>
+                <line x1="-22" y1="0" x2="-2" y2="0" className={styles.packetTail} stroke="url(#hero-threat-tail)" />
+                <circle r="13" fill="url(#hero-threat-halo)" className={styles.attackerHalo} />
+                <circle r="5" className={styles.attackerDot} />
+                <circle r="2" className={styles.attackerCore} />
+              </g>
+            </g>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -148,6 +192,20 @@ export default function HeroVault({ className = "", loop = true, cardLast4 = "20
           <linearGradient id="hero-card-border" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".6" /><stop offset=".5" stopColor="#71717a" stopOpacity=".3" /><stop offset="1" stopColor="#e4e4e7" stopOpacity=".5" /></linearGradient>
           <linearGradient id="hero-card-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".16" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
           <pattern id="hero-card-texture" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 5.5h6" stroke="#ffffff" strokeOpacity=".025" /></pattern>
+          <radialGradient id="hero-threat-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ff4558" stopOpacity=".58" />
+            <stop offset="55%" stopColor="#ff4558" stopOpacity=".18" />
+            <stop offset="100%" stopColor="#ff4558" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="hero-threat-track" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#ff4558" stopOpacity=".06" />
+            <stop offset="55%" stopColor="#ff4558" stopOpacity=".45" />
+            <stop offset="100%" stopColor="#ff4558" stopOpacity=".95" />
+          </linearGradient>
+          <linearGradient id="hero-threat-tail" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#ff4558" stopOpacity="0" />
+            <stop offset="100%" stopColor="#ff6b7b" stopOpacity=".9" />
+          </linearGradient>
           <marker id="hero-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8" /></marker>
         </defs>
         <Shield className={`${styles.outerShield} ${activePhase === "blocked" ? styles.shieldActive : ""}`} />

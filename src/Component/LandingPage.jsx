@@ -386,25 +386,25 @@ const LandingPage = ({ onOpenAuth }) => {
       {/* =====================================================================
           SECTION 4: INTERACTIVE LIVE CIPHER SANDBOX (Type & Scramble)
           ===================================================================== */}
-      <section id="cipher-sandbox" className="cipher-lab-section border-y border-[#ddd8d0] bg-[#ebe7e0]/45 dark:border-white/10 dark:bg-[#0a0e16]/60 py-20 md:py-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section id="cipher-sandbox" className="cipher-lab-section border-y border-zinc-800/80 py-20 md:py-28">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <ScrollRevealSection>
-            <div className="cipher-lab-heading">
-              <div className="cipher-lab-kicker">
+            <div className="cipher-lab-heading text-center mx-auto">
+              <div className="cipher-lab-kicker mx-auto">
                 <span className="cipher-lab-kicker-dot" />
                 Interactive demo <span aria-hidden="true">·</span> runs locally
               </div>
-              <h2 className="mt-3 font-['Space_Grotesk'] text-3xl font-bold tracking-tight text-[#1f2933] dark:text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl tracking-tight text-white sm:text-5xl">
                 A closer look at <em>ciphertext.</em>
               </h2>
-              <p className="mt-4 max-w-xl text-base text-[#6f6a63] dark:text-slate-300">
-                Explore a sample transformation in your browser. This visual demo is separate from the encryption used by your vault.
+              <p className="mt-4 mx-auto max-w-xl text-base text-zinc-400">
+                Explore a sample transformation in your browser. This visual demo is separate from the AES-256-GCM encryption used by your vault.
               </p>
             </div>
           </ScrollRevealSection>
 
           <ScrollRevealSection delayClass="stagger-2">
-            <div className="cipher-lab-shell mx-auto mt-10 max-w-5xl">
+            <div className="cipher-lab-shell mx-auto mt-10 max-w-4xl">
               <div className="cipher-lab-rail" aria-hidden="true">
                 <span />
                 <span />
@@ -413,109 +413,131 @@ const LandingPage = ({ onOpenAuth }) => {
               <div className="cipher-lab-panel">
                 <div className="cipher-lab-panel-intro">
                   <span className="cipher-lab-index">Cipher preview</span>
-                  <span className="cipher-lab-mode">Runs in your browser</span>
+                  <div className="flex items-center gap-2">
+                    {[
+                      { label: "Passphrase", val: "passvault_master_key_2026" },
+                      { label: "API Token", val: "sk_live_99a4f8b2e7c104d2" },
+                      { label: "Recovery PIN", val: "8492-1047-3920" },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setInputText(preset.val)}
+                        className={`cipher-lab-preset rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                          inputText === preset.val
+                            ? "border-zinc-500 bg-zinc-800 text-white"
+                            : "border-zinc-800 bg-[#0b0b0d] text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="cipher-lab-workspace">
-                {/* Input Field */}
-                <div className="cipher-lab-input">
-                  <div className="cipher-lab-label-row">
-                    <label
-                      htmlFor="sandbox-input"
-                      className="block text-xs font-bold uppercase tracking-wider text-[#6f6a63] dark:text-slate-300"
-                    >
-                      Source payload
-                    </label>
-                    <span className="cipher-lab-counter">{String(inputText.length).padStart(2, "0")} characters</span>
-                  </div>
+                  {/* Input Field */}
+                  <div className="cipher-lab-input">
+                    <div className="cipher-lab-label-row">
+                      <label
+                        htmlFor="sandbox-input"
+                        className="block text-xs font-semibold tracking-wide text-zinc-300"
+                      >
+                        Source payload
+                      </label>
+                      <span className="cipher-lab-counter font-mono">{String(inputText.length).padStart(2, "0")} chars</span>
+                    </div>
 
-                  <div className="cipher-lab-input-row">
-                    <input
-                      id="sandbox-input"
-                      type="text"
-                      value={inputText}
-                      onChange={(e) => setInputText(e.target.value)}
-                      className="cipher-lab-input-field flex-1 rounded-xl border border-[#d5d0c8] bg-[#faf9f7] dark:border-slate-700 dark:bg-[#0d1117] dark:text-white px-4 py-3 font-mono text-sm text-[#1f2933] outline-none transition-all focus:border-[#176b87] focus:ring-2 focus:ring-[#176b87]/20"
-                      placeholder="Type a sensitive string..."
-                    />
-                    <button
-                      type="button"
-                      onClick={handleScrambleTrigger}
-                      disabled={isScrambling}
-                      className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-black shadow-sm hover:bg-zinc-200 disabled:opacity-60"
-                    >
-                      <Lightning
-                        size={15}
-                        weight="fill"
-                        className={isScrambling ? "animate-pulse" : ""}
+                    <div className="cipher-lab-input-row">
+                      <input
+                        id="sandbox-input"
+                        type="text"
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        className="cipher-lab-input-field flex-1 rounded-xl border border-zinc-800 bg-[#09090b] px-4 py-3 font-mono text-sm text-zinc-100 outline-none transition-all focus:border-zinc-400 focus:ring-2 focus:ring-white/10"
+                        placeholder="Type a sensitive string..."
                       />
-                      <span>{isScrambling ? "Running preview…" : "Run preview"}</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={handleScrambleTrigger}
+                        disabled={isScrambling}
+                        className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold shadow-sm disabled:opacity-60"
+                      >
+                        <Lightning
+                          size={15}
+                          weight="fill"
+                          className={isScrambling ? "animate-pulse" : ""}
+                        />
+                        <span>{isScrambling ? "Simulating…" : "Run preview"}</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {/* Encrypted Hex Output Terminal Box */}
-                <div className={`cipher-lab-output relative overflow-hidden rounded-2xl border p-5 text-white shadow-inner transition-all duration-300 ${
+                  {/* Output Terminal Box */}
+                  <div className={`cipher-lab-output relative overflow-hidden rounded-2xl border p-5 text-white shadow-inner transition-all duration-300 ${
                     isScrambling
-                      ? "border-white/40 bg-[#121215]"
-                      : "border-zinc-800 bg-[#0d0d10]"
+                      ? "border-zinc-500 bg-[#121216]"
+                      : "border-zinc-800 bg-[#0c0c0f]"
                   }`}>
-                  <div className="cipher-stream-scan" />
+                    <div className="cipher-stream-scan" />
 
-                  <div className="cipher-lab-output-head flex items-center justify-between border-b border-zinc-800 pb-3">
-                    <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-                      <span className="cipher-lab-live-dot h-2 w-2 rounded-full bg-zinc-400"></span>
-                      <span className="font-mono font-medium">Simulated hash output</span>
+                    <div className="cipher-lab-output-head flex items-center justify-between border-b border-zinc-800 pb-3">
+                      <div className="flex items-center gap-2.5 text-xs text-zinc-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                        <span className="font-mono font-medium">Simulated digest output</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyCipher}
+                        className="tactile-btn flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-all hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
+                        aria-label="Copy cipher output"
+                      >
+                        {copiedCipher ? (
+                          <>
+                            <Check size={14} className="text-white" weight="bold" />
+                            <span className="text-white">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={14} />
+                            <span>Copy Hash</span>
+                          </>
+                        )}
+                      </button>
                     </div>
 
+                    <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono text-sm tracking-wide text-zinc-100 transition-all">
+                      <span className={`transition-all duration-150 ${
+                        isScrambling
+                          ? "text-white font-semibold cipher-scramble-active"
+                          : "text-zinc-100"
+                      }`}>
+                        {cipherHex}
+                      </span>
+                    </div>
+
+                    <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-3 text-[11px] text-zinc-400">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
+                        <span>Illustrative only · visual preview does not encrypt your vault payload</span>
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                        Client-side · Zero Network
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
+                    <span><span className="cipher-lab-footer-mark">↗</span> Demo only · no vault data is persisted</span>
                     <button
                       type="button"
-                      onClick={handleCopyCipher}
-                      className="tactile-btn flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-all hover:bg-zinc-800 hover:text-white"
-                      aria-label="Copy cipher output"
+                      onClick={() => onOpenAuth("register")}
+                      className="font-semibold text-zinc-200 hover:text-white hover:underline"
                     >
-                      {copiedCipher ? (
-                        <>
-                          <Check size={14} className="text-white" weight="bold" />
-                          <span className="text-white">Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={14} />
-                          <span>Copy Hash</span>
-                        </>
-                      )}
+                      Store credentials in your secure vault →
                     </button>
                   </div>
-
-                  <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono text-sm tracking-wide text-zinc-200 transition-all">
-                  <span className={`transition-all duration-150 ${
-                    isScrambling
-                      ? "text-white font-bold cipher-scramble-active"
-                      : "text-zinc-200"
-                  }`}>
-                      {cipherHex}
-                    </span>
-                  </div>
-
-                  <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3 text-[11px] text-zinc-400">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
-                      <span>Illustrative only · this output does not encrypt your payload</span>
-                    </div>
-                  </div>
                 </div>
-
-                <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
-                  <span><span className="cipher-lab-footer-mark">↗</span> Demo only · no vault data is changed</span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth("register")}
-                    className="font-semibold text-zinc-200 hover:text-white hover:underline"
-                  >
-                    Store credentials in your secure vault →
-                  </button>
-                </div>
-              </div>
               </div>
             </div>
           </ScrollRevealSection>
