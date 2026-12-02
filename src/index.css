@@ -3271,6 +3271,33 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
 }
+.landing-page-view .landing-page .hero-eyebrow-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+
+.landing-page-view .landing-page .hero-eyebrow-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  animation: beacon-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page-view .landing-page .hero-eyebrow-dot::after {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
 .landing-page-view .cipher-stream-scan {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
 }
@@ -3313,6 +3340,343 @@ html.dark ::-webkit-scrollbar-thumb:hover,
   color: #000000 !important;
   box-shadow: 0 10px 30px rgba(255, 255, 255, .14) !important;
   transform: translateY(-1px);
+}
+
+.landing-page-view .landing-page .cipher-lab-shell {
+  max-width: 48rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-panel {
+  border: 1px solid #2b2b32 !important;
+  border-radius: 1rem !important;
+  background: #060607 !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  padding: clamp(1rem, 2.2vw, 1.35rem) !important;
+}
+
+.landing-page-view .cipher-lab-panel-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0 0 0.75rem !important;
+  border-bottom: 1px solid #232329 !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-index {
+  color: #ffffff !important;
+  font-size: 0.85rem !important;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.landing-page-view .landing-page .cipher-auto-pill {
+  border-color: #2e2e36;
+  background: #0e0e11;
+  color: #d4d4d8;
+  font-size: 0.7rem;
+}
+
+.landing-page-view .landing-page .cipher-auto-pill.is-running {
+  border-color: #52525b;
+  background: #141418;
+  color: #ffffff;
+}
+
+.landing-page-view .landing-page .cipher-auto-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #71717a;
+}
+
+.landing-page-view .landing-page .cipher-auto-pill.is-running .cipher-auto-dot {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+.landing-page-view .landing-page .cipher-lab-preset {
+  border-color: #27272e;
+  background: #0c0c0f;
+  color: #a1a1aa;
+  font-size: 0.72rem;
+}
+
+.landing-page-view .landing-page .cipher-lab-preset:hover {
+  border-color: #52525b;
+  color: #ffffff;
+}
+
+.landing-page-view .landing-page .cipher-lab-preset.is-selected {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #09090b;
+  font-weight: 600;
+}
+
+.landing-page-view .cipher-stage-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  position: relative;
+}
+
+.landing-page-view .cipher-stage-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.68rem;
+  border: 1px solid #26262c;
+  border-radius: 0.65rem;
+  background: #0b0b0e;
+  text-align: left;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.landing-page-view .cipher-stage-pill:hover {
+  border-color: #52525b;
+}
+
+.landing-page-view .cipher-stage-step {
+  color: #8f8f99;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.landing-page-view .cipher-stage-detail {
+  color: #a1a1aa;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing-page-view .cipher-stage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #3f3f46;
+  flex-shrink: 0;
+}
+
+.landing-page-view .cipher-stage-pill.is-done {
+  border-color: #3f3f46;
+  background: #111115;
+}
+
+.landing-page-view .cipher-stage-pill.is-done .cipher-stage-step,
+.landing-page-view .cipher-stage-pill.is-done .cipher-stage-detail {
+  color: #e4e4e7;
+}
+
+.landing-page-view .cipher-stage-pill.is-done .cipher-stage-dot {
+  background: #d4d4d8;
+}
+
+.landing-page-view .cipher-stage-pill.is-active {
+  border-color: #ffffff;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.landing-page-view .cipher-stage-pill.is-active .cipher-stage-step {
+  color: #09090b;
+  font-weight: 700;
+}
+
+.landing-page-view .cipher-stage-pill.is-active .cipher-stage-detail {
+  color: #27272a;
+  font-weight: 500;
+}
+
+.landing-page-view .cipher-stage-pill.is-active .cipher-stage-dot {
+  background: #09090b;
+}
+
+.landing-page-view .landing-page .cipher-lab-label-row label {
+  color: #f4f4f5 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-counter {
+  color: #d4d4d8 !important;
+  font-size: 0.75rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-input-field {
+  min-height: 2.85rem;
+  border: 1px solid #303038 !important;
+  border-radius: 0.65rem !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  font-size: 0.85rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-input-field:focus {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15) !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-trigger {
+  min-height: 2.85rem;
+  font-size: 0.8rem !important;
+  font-weight: 650 !important;
+}
+
+.landing-page-view .cipher-stream-heading {
+  color: #e4e4e7;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.landing-page-view .cipher-nonce-pill {
+  border: 1px solid #2a2a32;
+  border-radius: 0.4rem;
+  background: #09090c;
+  color: #d4d4d8;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.7rem;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.landing-page-view .cipher-nonce-pill.is-highlighted {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #09090b;
+  font-weight: 700;
+}
+
+.landing-page-view .cipher-token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  padding: 0.7rem;
+  border: 1px solid #282830;
+  border-radius: 0.75rem;
+  background: #000000;
+}
+
+.landing-page-view .cipher-token-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.95rem;
+  height: 1.85rem;
+  padding: 0 0.32rem;
+  border: 1px solid #2e2e36;
+  border-radius: 0.4rem;
+  background: #0f0f13;
+  color: #f4f4f5;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.landing-page-view .cipher-token-cell.is-frontier {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #09090b;
+  font-weight: 700;
+  transform: translateY(-2px);
+}
+
+.landing-page-view .cipher-token-cell.is-cipher {
+  border-color: #52525b;
+  background: #18181d;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.landing-page-view .cipher-token-cell.is-more {
+  color: #a1a1aa;
+}
+
+.landing-page-view .landing-page .cipher-lab-output {
+  border-color: #2b2b33 !important;
+  border-radius: 0.8rem !important;
+  background: #000000 !important;
+  padding: 1rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-output.is-ready {
+  border-color: #52525b !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-output-head > div:first-child {
+  color: #ffffff !important;
+  font-size: 0.8rem !important;
+}
+
+.landing-page-view .landing-page .cipher-copy-btn {
+  border-color: #3f3f46 !important;
+  background: #141418 !important;
+  color: #ffffff !important;
+  font-size: 0.74rem !important;
+}
+
+.landing-page-view .landing-page .cipher-copy-btn:hover {
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #09090b !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-hash {
+  min-height: 2.2rem;
+  font-size: 0.84rem !important;
+  color: #ffffff !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-hash span {
+  color: #ffffff !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-meta {
+  border-color: #222228 !important;
+  color: #b4b4bc !important;
+  font-size: 0.72rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-footer,
+.landing-page-view .landing-page .cipher-lab-footer button {
+  color: #d4d4d8 !important;
+  font-size: 0.75rem !important;
+}
+
+.landing-page-view .landing-page .cipher-lab-footer button:hover {
+  color: #ffffff !important;
+}
+
+@media (max-width: 640px) {
+  .landing-page-view .cipher-stage-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-page-view > .landing-return-header {
+    height: 56px;
+    padding: 0 16px;
+  }
+  .landing-page-view .hero-globe-wrapper > div[aria-hidden="true"] {
+    height: 310px !important;
+  }
+  .landing-page-view .globe-hud {
+    padding: 0.75rem 0.9rem;
+  }
+  .landing-page-view .cipher-lab-panel-intro {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .landing-page-view .cipher-lab-heading h2 {
+    max-width: none !important;
+  }
 }
 
 .landing-page-view .hero-cta-primary,

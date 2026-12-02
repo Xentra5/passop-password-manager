@@ -34,7 +34,7 @@
 //    - Final call-to-action to register or sign in
 // ============================================================================
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   ShieldCheck,
   LockKey,
@@ -83,23 +83,61 @@ const ScrollRevealSection = ({ children, className = "", delayClass = "" }) => {
 };
 
 // ============================================================================
-// HELPER FUNCTION: computeHash
-// Fast deterministic pseudo-hash used for instant live simulation in the sandbox.
+// HELPER FUNCTIONS: Cipher Sandbox Visualization
 // ============================================================================
-const computeHash = (text) => {
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) {
-    hash = (hash << 5) - hash + text.charCodeAt(i);
-    hash |= 0;
+const SANDBOX_PRESETS = [
+  { label: "Passphrase", val: "passvault_master_key_2026" },
+  { label: "API Token", val: "sk_live_99a4f8b2e7c104d2" },
+  { label: "Recovery PIN", val: "8492-1047-3920" },
+];
+
+const CIPHER_STAGES = [
+  { id: "plaintext", step: "01", label: "Plaintext", detail: "UTF-8 input bytes", duration: 1500 },
+  { id: "mixing", step: "02", label: "IV + Key", detail: "96-bit nonce mixed", duration: 1500 },
+  { id: "scrambling", step: "03", label: "AES Sweep", detail: "Block cipher + tag", duration: 1350 },
+  { id: "sealed", step: "04", label: "Sealed", detail: "Ciphertext ready", duration: 2800 },
+];
+
+function generateDemoIvHex() {
+  const bytes = new Uint8Array(12);
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 43 + 97) & 0xff;
   }
-  const hex = Array.from(text)
-    .map((c, idx) => {
-      const code = (c.charCodeAt(0) ^ (Math.abs(hash) + idx * 17)) & 0xff;
-      return code.toString(16).padStart(2, "0");
-    })
-    .join("");
-  return `0x${hex.slice(0, 32)}...${hex.slice(-8)}`;
-};
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function buildCipherEnvelope(text, ivHex) {
+  const source = text || "passvault";
+  let seed = 0x811c9dc5;
+  const combined = `${ivHex}:${source}`;
+  for (let i = 0; i < combined.length; i++) {
+    seed ^= combined.charCodeAt(i);
+    seed = Math.imul(seed, 0x01000193) >>> 0;
+  }
+
+  const tokens = Array.from(source).map((ch, idx) => {
+    const code = (ch.charCodeAt(0) ^ ((seed >>> ((idx % 4) * 8)) + idx * 37 + parseInt(ivHex.slice((idx % 10) * 2, (idx % 10) * 2 + 2) || "5a", 16))) & 0xff;
+    return {
+      plain: ch === " " ? "·" : ch,
+      hex: code.toString(16).padStart(2, "0"),
+    };
+  });
+
+  const cipherHex = tokens.map((t) => t.hex).join("");
+  const paddedCipher = (cipherHex + ivHex + cipherHex).slice(0, 32);
+  const tagSeed = ((seed ^ 0x9e3779b9) >>> 0).toString(16).padStart(8, "0");
+  const tagHex = `${tagSeed}${ivHex.slice(4, 12)}`;
+
+  return {
+    tokens: tokens.slice(0, 16),
+    totalChars: text.length,
+    ivShort: `${ivHex.slice(0, 8)}…${ivHex.slice(-4)}`,
+    tagShort: `${tagHex.slice(0, 8)}…${tagHex.slice(-4)}`,
+    digest: `iv:${ivHex.slice(0, 12)} · ct:0x${paddedCipher.slice(0, 20)} · tag:${tagHex.slice(0, 8)}`,
+  };
+}
 
 // ============================================================================
 // MAIN COMPONENT: LandingPage
@@ -110,14 +148,96 @@ const LandingPage = ({ onOpenAuth }) => {
   // --------------------------------------------------------------------------
   // STATE: Live Cipher Sandbox
   // --------------------------------------------------------------------------
-  const [inputText, setInputText] = useState("passvault_master_key_2026"); // User text input in sandbox
-  const [isScrambling, setIsScrambling] = useState(false);               // Animation running state
-  const [scrambledHex, setScrambledHex] = useState(null);                 // Temporary randomized hex text
-  const [copiedCipher, setCopiedCipher] = useState(false);               // "Copied!" feedback state
+  const [inputText, setInputText] = useState(SANDBOX_PRESETS[0].val);
+  const [ivHex, setIvHex] = useState(() => generateDemoIvHex());
+  const [stageIndex, setStageIndex] = useState(0); // 0..3 -> CIPHER_STAGES
+  const [sweepIndex, setSweepIndex] = useState(0); // progressive token scramble index
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [sandboxVisible, setSandboxVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [copiedCipher, setCopiedCipher] = useState(false);
 
-  // Compute cipher deterministically whenever inputText changes:
-  const defaultCipher = useMemo(() => computeHash(inputText), [inputText]);
-  const cipherHex = scrambledHex ?? defaultCipher;
+  const sandboxRef = useRef(null);
+  const manualTimersRef = useRef([]);
+
+  const envelope = useMemo(() => buildCipherEnvelope(inputText, ivHex), [inputText, ivHex]);
+  const activeStage = reducedMotion ? CIPHER_STAGES[3] : CIPHER_STAGES[stageIndex];
+  const isScrambling = activeStage.id === "scrambling";
+  const cipherHex = envelope.digest;
+
+  // Detect reduced motion preference & pause animation when scrolled out of view
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReducedMotion(media.matches);
+    syncMotion();
+    media.addEventListener?.("change", syncMotion);
+
+    const el = sandboxRef.current;
+    const io = el
+      ? new IntersectionObserver(([entry]) => setSandboxVisible(entry.isIntersecting), { threshold: 0.18 })
+      : null;
+    if (el && io) io.observe(el);
+
+    const onVisibility = () => setSandboxVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      media.removeEventListener?.("change", syncMotion);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  // Auto-playing 4-stage animation loop
+  useEffect(() => {
+    if (!isAutoPlaying || !sandboxVisible || reducedMotion) return undefined;
+
+    const current = CIPHER_STAGES[stageIndex];
+    let sweepTimer = null;
+
+    if (current.id === "scrambling") {
+      const total = Math.max(envelope.tokens.length, 1);
+      const stepMs = Math.max(45, Math.floor(960 / total));
+      let count = 0;
+      sweepTimer = window.setInterval(() => {
+        count += 1;
+        setSweepIndex(count);
+        if (count >= total) {
+          window.clearInterval(sweepTimer);
+        }
+      }, stepMs);
+    }
+
+    const nextTimer = window.setTimeout(() => {
+      const next = (stageIndex + 1) % CIPHER_STAGES.length;
+      if (next === 0) {
+        const nextPresetIdx = (SANDBOX_PRESETS.findIndex((p) => p.val === inputText) + 1) % SANDBOX_PRESETS.length;
+        setSweepIndex(0);
+        setIvHex(generateDemoIvHex());
+        setInputText(SANDBOX_PRESETS[nextPresetIdx].val);
+      } else if (next === 1) {
+        setSweepIndex(0);
+        setIvHex(generateDemoIvHex());
+      } else if (next === 3) {
+        setSweepIndex(envelope.tokens.length);
+      }
+      setStageIndex(next);
+    }, current.duration);
+
+    return () => {
+      window.clearTimeout(nextTimer);
+      if (sweepTimer) window.clearInterval(sweepTimer);
+    };
+  }, [stageIndex, isAutoPlaying, sandboxVisible, reducedMotion, envelope.tokens.length, inputText]);
+
+  useEffect(() => {
+    return () => {
+      manualTimersRef.current.forEach((id) => {
+        window.clearTimeout(id);
+        window.clearInterval(id);
+      });
+    };
+  }, []);
 
   // --------------------------------------------------------------------------
   // STATE: Architecture Pipeline Hover
@@ -132,24 +252,61 @@ const LandingPage = ({ onOpenAuth }) => {
   // --------------------------------------------------------------------------
   // HANDLERS: Cipher Sandbox
   // --------------------------------------------------------------------------
-  // Simulates rapid encryption cycles with cycling hex characters:
-  const handleScrambleTrigger = () => {
-    setIsScrambling(true);
-    let count = 0;
-    const chars = "abcdef0123456789!#%&*=";
-    const interval = setInterval(() => {
-      let randomHex = "0x";
-      for (let i = 0; i < 32; i++) {
-        randomHex += chars[Math.floor(Math.random() * chars.length)];
+  const clearManualTimers = () => {
+    manualTimersRef.current.forEach((id) => {
+      window.clearTimeout(id);
+      window.clearInterval(id);
+    });
+    manualTimersRef.current = [];
+  };
+
+  const runManualCycle = (targetText = inputText) => {
+    clearManualTimers();
+    setIsAutoPlaying(false);
+    setIvHex(generateDemoIvHex());
+    setSweepIndex(0);
+    setStageIndex(1);
+
+    const tokenCount = Math.max(Array.from(targetText || "passvault").slice(0, 16).length, 1);
+
+    const t1 = window.setTimeout(() => {
+      setStageIndex(2);
+      let count = 0;
+      const stepMs = Math.max(40, Math.floor(820 / tokenCount));
+      const ivTimer = window.setInterval(() => {
+        count += 1;
+        setSweepIndex(count);
+        if (count >= tokenCount) {
+          window.clearInterval(ivTimer);
+        }
+      }, stepMs);
+      manualTimersRef.current.push(ivTimer);
+
+      const t2 = window.setTimeout(() => {
+        setSweepIndex(tokenCount);
+        setStageIndex(3);
+      }, stepMs * tokenCount + 140);
+      manualTimersRef.current.push(t2);
+    }, 650);
+
+    manualTimersRef.current.push(t1);
+  };
+
+  const handlePresetClick = (val) => {
+    setInputText(val);
+    runManualCycle(val);
+  };
+
+  const handleToggleAutoPlay = () => {
+    clearManualTimers();
+    setIsAutoPlaying((prev) => {
+      const next = !prev;
+      if (next) {
+        setSweepIndex(0);
+        setStageIndex(0);
       }
-      setScrambledHex(`${randomHex}...${chars[count % chars.length]}${chars[(count * 3) % chars.length]}`);
-      count++;
-      if (count > 10) {
-        clearInterval(interval);
-        setScrambledHex(null);
-        setIsScrambling(false);
-      }
-    }, 45);
+      return next;
+    });
   };
 
   // Copies the output ciphertext to system clipboard:
@@ -180,10 +337,19 @@ const LandingPage = ({ onOpenAuth }) => {
             <div className="lg:col-span-7">
               <ScrollRevealSection delayClass="stagger-1">
                 {/* Security badge pill */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-200 shadow-sm backdrop-blur-sm">
-                  <span className="beacon-dot h-1.5 w-1.5 rounded-full bg-white" />
-                  Cryptographic Key Vault · AES-256-GCM
-                </div>
+                <a
+                  href="#architecture"
+                  className="hero-eyebrow-pill group inline-flex items-center gap-2.5 rounded-full border border-zinc-800 bg-[#101014] px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 hover:border-zinc-600 hover:bg-[#141419]"
+                >
+                  <span className="hero-eyebrow-dot" aria-hidden="true" />
+                  <span className="font-mono text-[10.5px] font-medium text-zinc-200">
+                    Cryptographic Key Vault
+                  </span>
+                  <span className="h-3 w-px bg-zinc-800" aria-hidden="true" />
+                  <span className="font-mono text-[10.5px] font-semibold text-zinc-400 transition-colors group-hover:text-zinc-200">
+                    AES-256-GCM
+                  </span>
+                </a>
               </ScrollRevealSection>
 
               <ScrollRevealSection delayClass="stagger-2">
@@ -384,21 +550,21 @@ const LandingPage = ({ onOpenAuth }) => {
       {/* SECTION: 3D VAULT DEFENSE INTERACTIVE EXPERIENCE (#features anchor) */}
 
       {/* =====================================================================
-          SECTION 4: INTERACTIVE LIVE CIPHER SANDBOX (Type & Scramble)
+          SECTION 4: INTERACTIVE LIVE CIPHER SANDBOX (Auto-playing Pipeline)
           ===================================================================== */}
-      <section id="cipher-sandbox" className="cipher-lab-section border-y border-zinc-800/80 py-20 md:py-28">
+      <section ref={sandboxRef} id="cipher-sandbox" className="cipher-lab-section border-y border-zinc-800/80 py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <ScrollRevealSection>
             <div className="cipher-lab-heading text-center mx-auto">
               <div className="cipher-lab-kicker mx-auto">
                 <span className="cipher-lab-kicker-dot" />
-                Interactive demo <span aria-hidden="true">·</span> runs locally
+                Animated walkthrough <span aria-hidden="true">·</span> runs locally
               </div>
               <h2 className="mt-3 text-3xl tracking-tight text-white sm:text-5xl">
                 A closer look at <em>ciphertext.</em>
               </h2>
               <p className="mt-4 mx-auto max-w-xl text-base text-zinc-400">
-                Explore a sample transformation in your browser. This visual demo is separate from the AES-256-GCM encryption used by your vault.
+                Watch how a plaintext secret combines with a fresh 96-bit nonce and scrambles byte-by-byte into sealed output — or type your own string to test it live.
               </p>
             </div>
           </ScrollRevealSection>
@@ -412,21 +578,29 @@ const LandingPage = ({ onOpenAuth }) => {
               </div>
               <div className="cipher-lab-panel">
                 <div className="cipher-lab-panel-intro">
-                  <span className="cipher-lab-index">Cipher preview</span>
-                  <div className="flex items-center gap-2">
-                    {[
-                      { label: "Passphrase", val: "passvault_master_key_2026" },
-                      { label: "API Token", val: "sk_live_99a4f8b2e7c104d2" },
-                      { label: "Recovery PIN", val: "8492-1047-3920" },
-                    ].map((preset) => (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="cipher-lab-index">Cipher pipeline</span>
+                    <button
+                      type="button"
+                      onClick={handleToggleAutoPlay}
+                      className={`cipher-auto-pill inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-medium transition-colors ${
+                        isAutoPlaying && !reducedMotion ? "is-running" : ""
+                      }`}
+                      title={isAutoPlaying ? "Pause auto-playing demo" : "Resume auto-playing demo"}
+                    >
+                      <span className="cipher-auto-dot" />
+                      <span>{isAutoPlaying && !reducedMotion ? "Auto-playing · Pause" : "Paused · Auto"}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SANDBOX_PRESETS.map((preset) => (
                       <button
                         key={preset.label}
                         type="button"
-                        onClick={() => setInputText(preset.val)}
-                        className={`cipher-lab-preset rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                          inputText === preset.val
-                            ? "border-zinc-500 bg-zinc-800 text-white"
-                            : "border-zinc-800 bg-[#0b0b0d] text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+                        onClick={() => handlePresetClick(preset.val)}
+                        className={`cipher-lab-preset rounded-lg border px-3 py-1 text-xs font-medium transition-all ${
+                          inputText === preset.val ? "is-selected" : ""
                         }`}
                       >
                         {preset.label}
@@ -434,17 +608,46 @@ const LandingPage = ({ onOpenAuth }) => {
                     ))}
                   </div>
                 </div>
+
                 <div className="cipher-lab-workspace">
+                  {/* 4-Stage Pipeline Indicator Rail */}
+                  <div className="cipher-stage-rail" aria-label="Encryption pipeline stages">
+                    {CIPHER_STAGES.map((stage, idx) => {
+                      const activeIdx = reducedMotion ? 3 : stageIndex;
+                      const isActive = idx === activeIdx;
+                      const isDone = idx < activeIdx;
+                      return (
+                        <button
+                          key={stage.id}
+                          type="button"
+                          onClick={() => {
+                            clearManualTimers();
+                            setIsAutoPlaying(false);
+                            if (idx === 1) setIvHex(generateDemoIvHex());
+                            setSweepIndex(idx >= 3 ? envelope.tokens.length : idx === 2 ? Math.ceil(envelope.tokens.length / 2) : 0);
+                            setStageIndex(idx);
+                          }}
+                          className={`cipher-stage-pill ${isActive ? "is-active" : isDone ? "is-done" : ""}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="cipher-stage-step">
+                              {stage.step} · {stage.label}
+                            </span>
+                            <span className="cipher-stage-dot" />
+                          </div>
+                          <span className="cipher-stage-detail">{stage.detail}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   {/* Input Field */}
                   <div className="cipher-lab-input">
                     <div className="cipher-lab-label-row">
-                      <label
-                        htmlFor="sandbox-input"
-                        className="block text-xs font-semibold tracking-wide text-zinc-300"
-                      >
-                        Source payload
+                      <label htmlFor="sandbox-input">
+                        01 · Source payload
                       </label>
-                      <span className="cipher-lab-counter font-mono">{String(inputText.length).padStart(2, "0")} chars</span>
+                      <span className="cipher-lab-counter font-mono">{String(envelope.totalChars).padStart(2, "0")} bytes · UTF-8</span>
                     </div>
 
                     <div className="cipher-lab-input-row">
@@ -452,87 +655,135 @@ const LandingPage = ({ onOpenAuth }) => {
                         id="sandbox-input"
                         type="text"
                         value={inputText}
-                        onChange={(e) => setInputText(e.target.value)}
-                        className="cipher-lab-input-field flex-1 rounded-xl border border-zinc-800 bg-[#09090b] px-4 py-3 font-mono text-sm text-zinc-100 outline-none transition-all focus:border-zinc-400 focus:ring-2 focus:ring-white/10"
+                        onChange={(e) => {
+                          setInputText(e.target.value);
+                          runManualCycle(e.target.value);
+                        }}
+                        className="cipher-lab-input-field flex-1 rounded-xl border px-4 py-3 font-mono outline-none transition-all"
                         placeholder="Type a sensitive string..."
                       />
                       <button
                         type="button"
-                        onClick={handleScrambleTrigger}
-                        disabled={isScrambling}
-                        className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold shadow-sm disabled:opacity-60"
+                        onClick={() => runManualCycle(inputText)}
+                        className="cipher-lab-trigger tactile-btn inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-semibold shadow-sm"
                       >
                         <Lightning
-                          size={15}
+                          size={16}
                           weight="fill"
                           className={isScrambling ? "animate-pulse" : ""}
                         />
-                        <span>{isScrambling ? "Simulating…" : "Run preview"}</span>
+                        <span>{isScrambling ? "Encrypting…" : "Run preview"}</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Output Terminal Box */}
-                  <div className={`cipher-lab-output relative overflow-hidden rounded-2xl border p-5 text-white shadow-inner transition-all duration-300 ${
-                    isScrambling
-                      ? "border-zinc-500 bg-[#121216]"
-                      : "border-zinc-800 bg-[#0c0c0f]"
+                  {/* Live Stage 02 & 03: Byte Transformation Strip */}
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="cipher-stream-heading">
+                        02–03 · Byte transformation stream
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2 font-mono">
+                        <span className={`cipher-nonce-pill ${activeStage.id === "mixing" ? "is-highlighted" : ""}`}>
+                          iv: {envelope.ivShort}
+                        </span>
+                        <span className={`cipher-nonce-pill ${activeStage.id === "sealed" ? "is-highlighted" : ""}`}>
+                          tag: {envelope.tagShort}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="cipher-token-strip" aria-live="off">
+                      {envelope.tokens.map((tok, i) => {
+                        const effectiveSweep = reducedMotion ? envelope.tokens.length : sweepIndex;
+                        const isSealedOrDone = activeStage.id === "sealed" || (activeStage.id === "scrambling" && i < effectiveSweep);
+                        const isFrontier = activeStage.id === "scrambling" && i === effectiveSweep;
+                        return (
+                          <span
+                            key={i}
+                            className={`cipher-token-cell ${
+                              isFrontier
+                                ? "is-frontier"
+                                : isSealedOrDone
+                                  ? "is-cipher"
+                                  : ""
+                            }`}
+                          >
+                            {isSealedOrDone || isFrontier ? tok.hex : tok.plain}
+                          </span>
+                        );
+                      })}
+                      {envelope.totalChars > envelope.tokens.length && (
+                        <span className="cipher-token-cell is-more">
+                          +{envelope.totalChars - envelope.tokens.length}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Stage 04: Output Terminal Box */}
+                  <div className={`cipher-lab-output relative overflow-hidden rounded-2xl border p-5 text-white transition-all duration-300 ${
+                    isScrambling || activeStage.id === "sealed" ? "is-ready" : ""
                   }`}>
                     <div className="cipher-stream-scan" />
 
-                    <div className="cipher-lab-output-head flex items-center justify-between border-b border-zinc-800 pb-3">
-                      <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
-                        <span className="font-mono font-medium">Simulated digest output</span>
+                    <div className="cipher-lab-output-head flex items-center justify-between border-b pb-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`h-2 w-2 rounded-full ${activeStage.id === "sealed" ? "bg-white" : "bg-zinc-500"}`} />
+                        <span className="font-mono font-medium">
+                          {activeStage.id === "plaintext"
+                            ? "Awaiting nonce mix…"
+                            : activeStage.id === "mixing"
+                              ? "Combining 96-bit IV + vault key…"
+                              : activeStage.id === "scrambling"
+                                ? "Scrambling payload blocks…"
+                                : "04 · Sealed ciphertext envelope"}
+                        </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={handleCopyCipher}
-                        className="tactile-btn flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-all hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
+                        className="cipher-copy-btn tactile-btn flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all"
                         aria-label="Copy cipher output"
                       >
                         {copiedCipher ? (
                           <>
-                            <Check size={14} className="text-white" weight="bold" />
-                            <span className="text-white">Copied</span>
+                            <Check size={15} weight="bold" />
+                            <span>Copied</span>
                           </>
                         ) : (
                           <>
-                            <Copy size={14} />
-                            <span>Copy Hash</span>
+                            <Copy size={15} />
+                            <span>Copy Output</span>
                           </>
                         )}
                       </button>
                     </div>
 
-                    <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono text-sm tracking-wide text-zinc-100 transition-all">
-                      <span className={`transition-all duration-150 ${
-                        isScrambling
-                          ? "text-white font-semibold cipher-scramble-active"
-                          : "text-zinc-100"
-                      }`}>
+                    <div className="cipher-lab-hash mt-4 overflow-x-auto font-mono tracking-wide transition-all">
+                      <span className={isScrambling || activeStage.id === "sealed" ? "font-semibold" : ""}>
                         {cipherHex}
                       </span>
                     </div>
 
-                    <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-3 text-[11px] text-zinc-400">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
-                        <span>Illustrative only · visual preview does not encrypt your vault payload</span>
+                    <div className="cipher-lab-meta mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3.5">
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                        <span>Visual demo only · live vault credentials use WebCrypto PBKDF2 + AES-256-GCM</span>
                       </div>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
                         Client-side · Zero Network
                       </span>
                     </div>
                   </div>
 
-                  <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
+                  <div className="cipher-lab-footer flex flex-wrap items-center justify-between gap-2 pt-1.5">
                     <span><span className="cipher-lab-footer-mark">↗</span> Demo only · no vault data is persisted</span>
                     <button
                       type="button"
                       onClick={() => onOpenAuth("register")}
-                      className="font-semibold text-zinc-200 hover:text-white hover:underline"
+                      className="font-semibold hover:underline"
                     >
                       Store credentials in your secure vault →
                     </button>

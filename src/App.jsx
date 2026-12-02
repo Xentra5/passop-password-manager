@@ -164,7 +164,7 @@ function App() {
   const [drawerSecretVisible, setDrawerSecretVisible] = useState({});
   const togglingFavoritesRef = useRef(new Set());
   const [copied, setCopied] = useState("");
-  const [showLanding, setShowLanding] = useState(true);
+  const showLanding = !session.user;
   const [isVaultLocked, setIsVaultLocked] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
   const [breachScan, setBreachScan] = useState(null);
@@ -178,6 +178,7 @@ function App() {
   const countdownIntervalRef = useRef(null);
   const [clipboardCountdown, setClipboardCountdown] = useState(null);
   const [clipboardClearedStatus, setClipboardClearedStatus] = useState(false);
+  const [mobileVaultMenuOpen, setMobileVaultMenuOpen] = useState(false);
   const searchRef = useRef(null);
 
   const isTrashView = category === "Trash";
@@ -292,7 +293,6 @@ function App() {
     setSession({ user: data.user, token: data.token || null });
     setVaultKey(data.vaultKey);
     setAuthModalOpen(false);
-    setShowLanding(false);
     setVaultError("");
     setIsLoading(true);
     setIsVaultLocked(false);
@@ -316,9 +316,9 @@ function App() {
     setTrashNotice(null);
     setConfirmPermanentId(null);
     setConfirmEmptyTrash(false);
-    setShowLanding(true);
     setVaultError("");
     setIsVaultLocked(false);
+    setMobileVaultMenuOpen(false);
   }
 
   // BUG #2 FIX: On every page load/refresh, silently try GET /api/auth/me.
@@ -341,7 +341,6 @@ function App() {
             // Session cookie is valid — restore user identity but vault key is gone (page refresh).
             // Show vault locked screen so user re-enters master password.
             setSession({ user: { ...data.user, vaultSalt: data.vaultSalt }, token: null });
-            setShowLanding(false);
             setIsVaultLocked(true);
           }
         }
@@ -487,7 +486,7 @@ function App() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === "Escape") closeDrawer();
+      if (event.key === "Escape") { closeDrawer(); setMobileVaultMenuOpen(false); }
       const target = document.activeElement;
       const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName) || target?.isContentEditable;
       if (event.key === "/" && !isTyping) {
@@ -600,7 +599,7 @@ function App() {
     if (!session.user || !vaultKey) {
       setVaultError("Sign in to save credentials to your account.");
       closeDrawer();
-      setShowLanding(true);
+      if (session.user) setIsVaultLocked(true);
       return;
     }
     setIsSaving(true);
@@ -965,7 +964,6 @@ function App() {
         <div className="replica-header-inner">
           <a className="replica-brand" href="#vault" aria-label="PassVault home"><span>PassVault</span><small>personal vault</small></a>
           <div className="replica-header-actions">
-            <button className="landing-toggle" onClick={() => setShowLanding(true)}>Landing page</button>
             <button className="export-vault-button" onClick={() => setExportModalOpen(true)} title="Export encrypted backup (.passvault) or plain CSV">
               <svg className="h-3.5 w-3.5 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" style={{ display: 'inline', verticalAlign: 'text-bottom' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -989,7 +987,79 @@ function App() {
             <span className="profile-button" aria-label={`Signed in as ${session.user?.name || session.user?.email}`} title={session.user?.email}><span className="profile-dot" aria-hidden="true">●</span><span className="profile-label">{session.user?.name || session.user?.email}</span></span>
             <button className="logout-button" onClick={handleLogout}>Log out</button>
           </div>
+
+          <div className="mobile-header-actions">
+            <button type="button" className="mobile-add-btn" onClick={() => { setMobileVaultMenuOpen(false); openNewCredential(); }}>
+              <span>+ Add</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-menu-trigger"
+              aria-expanded={mobileVaultMenuOpen}
+              aria-label={mobileVaultMenuOpen ? "Close vault menu" : "Open vault menu"}
+              onClick={() => setMobileVaultMenuOpen((open) => !open)}
+            >
+              {mobileVaultMenuOpen ? (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
+
+        {mobileVaultMenuOpen && (
+          <nav className="mobile-vault-menu" aria-label="Vault tools menu">
+            <div className="mobile-vault-menu-user">
+              <span className="profile-dot" aria-hidden="true">●</span>
+              <span className="truncate">{session.user?.name || session.user?.email}</span>
+            </div>
+            <div className="mobile-vault-menu-grid">
+              <button
+                type="button"
+                className="mobile-vault-menu-item"
+                onClick={() => { setMobileVaultMenuOpen(false); setExportModalOpen(true); }}
+              >
+                <svg className="h-4 w-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Export Backup</span>
+              </button>
+              <button
+                type="button"
+                className="mobile-vault-menu-item"
+                onClick={() => { setMobileVaultMenuOpen(false); setIsAuditLogOpen(true); }}
+              >
+                <svg className="h-4 w-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Audit Log</span>
+              </button>
+              <button
+                type="button"
+                className="mobile-vault-menu-item"
+                onClick={() => { setMobileVaultMenuOpen(false); setEmergencyKitOpen(true); }}
+              >
+                <svg className="h-4 w-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <span>Emergency Kit</span>
+              </button>
+            </div>
+            <div className="mobile-vault-menu-split">
+              <button type="button" onClick={() => { setMobileVaultMenuOpen(false); lockVault(); }}>
+                Lock Vault
+              </button>
+              <button type="button" onClick={() => { setMobileVaultMenuOpen(false); void handleLogout(); }}>
+                Log out
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main id="vault" className="replica-main">
